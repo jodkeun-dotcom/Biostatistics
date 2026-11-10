@@ -75,7 +75,8 @@ run_joeun_cox <- function(data, original, output_dir = ".") {
       # 직접 계산한 LR 통계량을 survival의 중첩 모형 비교 출력과 대조한다.
       a <- anova(reduced, full, test = "Chisq")
       stopifnot(isTRUE(all.equal(unname(a$Chisq[2]), unname(statistic), tolerance = 1e-7)))
-      data.frame(model = name, variable = v, n = full$n, events = full$nevent,
+      data.frame(test_type = "conditional_term_LR", model = name, variable = v,
+                 n = full$n, events = full$nevent,
                  reduced_loglik = tail(reduced$loglik, 1), full_loglik = tail(full$loglik, 1),
                  LR = statistic, df = df, p_value = pchisq(statistic, df, lower.tail = FALSE))
     }))
