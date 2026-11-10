@@ -1,0 +1,11 @@
+"variable","source","original_missing","new_na"
+"age","Age at Diagnosis",11,0
+"size_mm","Tumor Size",149,0
+"grade","Neoplasm Histologic Grade",121,0
+"er","ER Status",40,0
+"pr","PR Status",529,0
+"her2","HER2 Status",529,0
+"chemo","Chemotherapy",529,0
+"hormone","Hormone Therapy",529,0
+"menopause","Inferred Menopausal State",529,0
+"cohort","Cohort",11,0

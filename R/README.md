@@ -5,12 +5,12 @@
 저장소 최상위 폴더를 작업 폴더로 설정한다. 추가 R 패키지는 필요 없다.
 
 ```r
-source("R/03_prepare_nodes_and_eligibility.R")
-table(analysis_basic$node_group)
-table(analysis_basic$event)
+source("R/04_prepare_common.R")
+table(analysis_common$node_group)
+table(analysis_common$event)
 ```
 
-03번은 02번, 02번은 01번을 순서대로 실행한다. 터미널에서는 `Rscript R/03_prepare_nodes_and_eligibility.R`, 검증은 `Rscript tests/test_week1_preprocessing.R`로 실행한다.
+04번은 03번→02번→01번을 순서대로 실행해 보정변수까지 통합한다. 터미널에서는 `Rscript R/03_prepare_nodes_and_eligibility.R`, 검증은 `Rscript tests/test_week1_preprocessing.R`로 실행한다.
 
 ## 변수와 분석 대상
 
@@ -49,7 +49,7 @@ table(analysis_basic$event)
 | 10개 이상 | 103 | 87 | 16 |
 | 합계 | 1,904 | 1,104 | 800 |
 
-1,904명은 시간·사건·림프절 조건의 **기본 적격 자료**다. 나이·크기·수용체 등의 결측까지 반영한 최종 다변량 공통 표본은 공통 전처리에서 추가로 확정한다. 비교하는 모형은 보정변수까지 고려한 같은 표본에 적합한다.
+1,904명은 시간·사건·림프절 조건의 **기본 적격 자료**다. 04번에서 세은의 기본 보정변수 6개와 치료 변수를 정리한 공통 표본 1,815명(사망 1,041·중도절단 774)을 생성한다. 비교하는 모형은 보정변수까지 고려한 같은 표본에 적합한다.
 
 ## 생성 파일
 
@@ -68,7 +68,13 @@ table(analysis_basic$event)
 - README의 실행 안내와 상세 안내 링크를 상대경로로 수정.
 - 0개월 기록을 원본에 보존하되 양수 시간만 분석에 포함하는 기준과 순차 제외 인원 명시.
 - 중간 자료·행별 확인표를 `.gitignore`에 추가.
-- 조은의 결과 경로는 `results/week1/`로 유지. 세은 PR #4의 경로 이동은 아직 대신 수행하지 않았다.
-- 다른 원본 열은 문자형 보존. 나이·크기·수용체 등의 공통 전처리는 세은의 변수 사전과 통합할 다음 단계다.
+- 공통 전처리 출력은 `results/week1/`로 통일. 팀원의 기존 PR 파일은 그대로 두고 공통 코드에 검증된 내용을 반영했다.
+- 원본 열은 문자형 보존하고, 분석용 나이·크기·수용체·등급·치료·폐경·Cohort 별칭을 세은의 기준 수준으로 생성했다.
 
 검증은 집단 경계 0·1·3·4·9·10, 소수·음수·결측·무한대, 미확인 사건, 겹치는 제외 사유, 전체 행·기존 열 보존 및 실제 집계를 확인했다. 생존분석과 가설검정은 아직 수행하지 않았다.
+
+## 영아·세은 확인 내용 통합
+
+[공통 전처리 통합 기록](../results/week1/COMMON_PREPROCESSING.md)에 출처 커밋·변수 사전·집계 비교·모형별 표본 기준을 정리했다. 04번은 `data/processed/analysis_common.rds`와 전체 원본 보존 표시 자료 `metabric_common_all.rds`를 생성한다. 코드 검증은 `Rscript tests/test_common_preprocessing.R`로 실행한다.
+
+공통 표본 집단: 0개 937명, 1~3개 583명, 4~9개 195명, 10개 이상 100명. 기본 보정모형과 치료 추가 모형은 같은 1,815명을 사용한다. 폐경은 나이와 중복되어 기본 모형에서 제외하고 Cohort는 층화 후보로 보존한다. 치료 보정 전후 차이는 인과적 총효과·직접효과로 해석하지 않는다.

@@ -1,0 +1,9 @@
+"check","observed","expected_from_team_checks","matches"
+"duplicate_patient_id",0,0,TRUE
+"survival_available",1981,1981,TRUE
+"core_complete_with_os",1875,1875,TRUE
+"nodes_and_core_with_os_before_time_filter",1815,1815,TRUE
+"common_n",1815,1815,TRUE
+"common_deceased",1041,1041,TRUE
+"menopause_vs_age50_mismatch",0,0,TRUE
+"ER_vs_IHC_disagreement",128,128,TRUE
