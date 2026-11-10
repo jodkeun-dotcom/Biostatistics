@@ -123,3 +123,7 @@ Rscript R/04_prepare_common.R
 ## 공통 전처리 통합 완료
 
 [영아·세은 확인 내용과 공통 표본 결정 기록](results/week1/COMMON_PREPROCESSING.md)을 참고하세요. 공통 표본 1,815명은 0개 937명 / 1~3개 583명 / 4~9개 195명 / 10개 이상 100명입니다. 원본 파일·행·기존 열을 보존하며 완전사례 분석의 선택 편향 가능성을 보고합니다. 검증은 `Rscript tests/test_common_preprocessing.R`로 실행합니다.
+
+## 조은 2주차 Cox 분석
+
+[코드](R/05_joeun_cox.R)와 [결과·가설검정·해석](results/week2/joeun/README.md)을 추가했습니다. 저장소 최상위에서 `Rscript R/05_joeun_cox.R`로 공통 전처리와 Cox 모형을 실행합니다. 같은 1,815명으로 M1·M2·M3와 Cohort 층화를 비교했으며, 비례위험 가정 위반 신호가 있어 상세 진단·시간 효과 검토가 필요합니다. 검증은 `Rscript tests/test_week2_cox.R`를 실행합니다.
