@@ -1,0 +1,14 @@
+# 운영체제와 상관없이 텍스트 파일의 줄바꿈을 LF로 통일한다.
+# Windows에서 write.csv가 CRLF로 저장해도 Git에는 LF로 기록되어
+# 재실행 후 results/ CSV가 "수정됨"으로 보이지 않는다.
+*.csv  text eol=lf
+*.R    text eol=lf
+*.md   text eol=lf
+*.txt  text eol=lf
+
+# 원본 자료는 바이트 그대로 보존한다(SHA-256 유지).
+# Windows 체크아웃에서도 줄바꿈 변환을 하지 않는다.
+data/raw/*.tsv -text
+
+# 그림은 이진 파일
+*.png  binary
