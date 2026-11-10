@@ -9,7 +9,7 @@
 
 | 검토자 → 담당자 | 확인 내용 | 완료 근거 |
 |---|---|---|
-| 영아 → 세은 | 공통 표본 1,815명·사망 1,041명·중도절단 774명, 개월 단위, 모수모형 CSV 재현 | [PR #8 검토 댓글](https://github.com/jodkeun-dotcom/Biostatistics/pull/8#issuecomment-6766449377), 검토 커밋 `62e9644` |
+| 영아 → 세은 | 공통 표본 1,815명·사망 1,041명·중도절단 774명, 개월 단위, 모수모형 CSV 재현 | [PR #8 최초 검토](https://github.com/jodkeun-dotcom/Biostatistics/pull/8#issuecomment-6766449377), `62e9644`; [후속 재리뷰·Windows 조합 실행](https://github.com/jodkeun-dotcom/Biostatistics/pull/8#issuecomment-6766950359), `425ef96`; [PR #10 실제 Windows 줄바꿈·원본 검증](https://github.com/jodkeun-dotcom/Biostatistics/pull/10#issuecomment-6767006903) |
 | 세은 → 조은 | 기준군, HR·95% CI, 전체·변수별 검정 자유도, Cox 테스트와 결과 재현 | [PR #9 리뷰](https://github.com/jodkeun-dotcom/Biostatistics/pull/9#pullrequestreview-5841235635), 검토 커밋 `c8d6d75` |
 | 조은 → 영아 | 사건 수·시간 단위, 60/120개월 KM·CI·위험집단, 중앙생존기간, log-rank·Holm, CSV와 그림 | [PR #11 승인 리뷰](https://github.com/jodkeun-dotcom/Biostatistics/pull/11#pullrequestreview-5841492096), 검토 커밋 `506d14b` |
 
@@ -17,7 +17,7 @@
 - [x] 세은 → 조은 교차 검토 완료.
 - [x] 조은 → 영아 교차 검토 완료.
 
-위 커밋은 최초 교차 검토 당시 버전이다. 후속 수정은 PR #8 `425ef96`에서 재검토·승인했고, PR #9 `e71d595`의 라벨·실행 안내 보완 및 PR #11 `5d4a681`의 반올림 문구 정정을 확인했다. 세 분석 PR은 모두 병합됐으며 아래 main 통합 검증도 완료했다.
+위 커밋은 최초 교차 검토 당시 버전이다. 후속 수정은 PR #8 `425ef96`에서 재검토·승인했고, PR #9 `e71d595`의 라벨·실행 안내 보완 및 PR #11 `5d4a681`의 반올림 문구 정정을 확인했다. 세 분석 PR은 모두 병합됐으며 아래 main 통합 검증도 완료했다. 영아의 PR #8 후속 재리뷰도 같은 `425ef96` 기준 확인이며, 1절 근거 링크에 함께 기록했다.
 
 ## 2. 확인된 완료 기준
 
@@ -40,13 +40,14 @@
 - 조은 Cox: `tests/test_week2_cox.R` PASS. 같은 ID·기준군·검정 자유도, 직접 LR 계산, 행 순서·contrast 옵션 불변성 확인.
 - 세은 모수모형: 코드 재실행에서 CSV 7개 재현. 시간비와 HR 척도 및 동일한 기본 보정 Cox 결과 대조.
 - 영아 KM: `tests/test_week2_km.R` PASS. KM 곱셈공식·관측/기대 사망 합·Holm 직접 계산과 대조하고 그림 2개 확인.
-- KM CSV 일부의 마지막 자릿수 차이는 상대 오차 1e-12 이내였으며 반올림 수치와 해석은 같았다. 환경 기록과 PNG 바이트 차이는 수치 재현 실패와 구분했다.
+- **실행 환경별 수치 차이를 구분한다.** 조은·세은의 macOS 확인에서는 KM CSV 일부의 마지막 자릿수 차이가 상대 오차 1e-12 이내였다. 영아의 Windows main 확인에서는 KM CSV 11개는 동일했고 Cox CSV 6개에 최대 상대 오차 **1.3×10⁻¹¹**가 보고됐다. ‘모든 환경에서 1e-12 이내’로 일반화하지 않는다. 보고된 차이는 약 10⁻¹¹ 수준의 마지막 자릿수 차이이며 반올림 수치와 해석은 같다.
+- 실행 환경 기록·그래픽 장치에 따른 파일 차이, 줄바꿈 차이, 실제 숫자 차이는 구분한다. 위 오차는 이번 검증에서 관찰된 값이며 향후 모든 실행의 고정 허용오차로 정한 것은 아니다.
 
 ## 3. 통합·병합 확인과 남은 항목
 
 - [x] PR #8·#9·#11 코드를 조합한 로컬 작업 폴더에서 6단계 통합 실행 성공 확인. 영아의 Windows 조합 실행 검토도 기록돼 있다.
 - [x] 분석 PR #8·#9·#11과 줄바꿈 설정 PR #10의 실제 병합 상태 확인.
-- [x] **병합된 main에서 최종 통합 실행 확인.** 해당 커밋의 R 코드·테스트 12개를 GitHub에서 가져온 별도 임시 폴더에서 원본의 Git blob SHA가 같은지 확인한 뒤 실행했다. 기존 작업 폴더의 혼합 버전에 의존하지 않았다.
+- [x] **병합된 main에서 macOS·Windows 양쪽 통합 실행 확인.** 영아의 실제 Windows main 실행은 [이 리뷰](https://github.com/jodkeun-dotcom/Biostatistics/pull/12#issuecomment-6767238476), 세은의 독립적인 macOS 실행은 [이 리뷰](https://github.com/jodkeun-dotcom/Biostatistics/pull/12#pullrequestreview-5841709846)에서 확인했다. 해당 커밋의 R 코드·테스트 12개를 GitHub에서 가져온 별도 임시 폴더에서 원본의 Git blob SHA가 같은지 확인한 뒤 실행했다. 기존 작업 폴더의 혼합 버전에 의존하지 않았다.
 - [x] `R/run_all.R`의 전처리·전처리 테스트 2개·KM·모수모형·Cox 6단계가 건너뜀 없이 성공.
 - [x] main의 `tests/test_week2_cox.R`, `tests/test_week2_km.R`도 각각 PASS.
 - [ ] **30~40분 공동 회의를 실제로 진행하고**, 다른 결과의 원인과 합의 내용을 회의록으로 남긴다. 개최 여부는 확인되지 않았다.
@@ -64,6 +65,8 @@
 
 - **비례위험 위반 신호:** 기본 보정 Cox의 `cox.zph` 림프절 p=0.00864, GLOBAL p=2.63e-29. 일정한 HR이라는 최종 해석을 보류하고 잔차 그림·사전 지정 60개월 전후 시간 효과를 확인한다.
 - **함수 형태·영향력:** 나이·종양 크기의 함수 형태와 dfbetas 등 상세 진단은 3주차에 확인한다.
+- **CSV 저장 자릿수 통일(3주차 통합 담당: 영아):** Cox·KM의 전체 정밀도 출력은 플랫폼·버전에 따라 마지막 자릿수 차이를 만든다. 공유용 CSV의 유효숫자·p값 과학적 표기와 비교 허용오차 규칙을 공동으로 정한다(예: `signif(x, 10)`은 검토 후보이며 아직 확정·적용하지 않음). 모형 적합과 계산용 객체의 정밀도는 유지하고, 작은 p값을 소수점 반올림으로 0으로 만들지 않는다. 이는 `.gitattributes`로 해결되는 줄바꿈 문제와 별개다.
+- **CSV LF 저장(필요 시 3주차 별도 변경):** 영아의 [실제 Windows 검증](https://github.com/jodkeun-dotcom/Biostatistics/pull/10#issuecomment-6767006903)에 따르면 파일 경로로 쓰는 `write.csv(..., eol="\\n")`만으로는 LF 출력이 보장되지 않는다. 구현 시 바이너리 모드 연결 `file(path, "wb")`로 쓰고 연결을 닫으며 실제 바이트·원본 보존·재실행 결과를 검증한다. 이번 문서 수정에서 생성 코드를 바꾸지는 않았다.
 - **후반 추정:** 림프절 10개 이상 집단은 120개월 위험집단 13명·180개월 2명으로 후반 추정의 불확실성을 명시한다.
 - **중복 의심·결측:** 임상 7개 열이 일치한 MB–MTS-T 18쌍·MB–MB 1쌍의 기록은 공통 표본에 포함되지 않았다. 동일 환자로 확정하거나 서로 값을 옮기지 않는다.
 - 근거: [PR #8 모형 해석 검토](https://github.com/jodkeun-dotcom/Biostatistics/pull/8#pullrequestreview-5841232326), [PR #9 Cox 결과](https://github.com/jodkeun-dotcom/Biostatistics/pull/9), [PR #5 중복 의심 정정 승인](https://github.com/jodkeun-dotcom/Biostatistics/pull/5#pullrequestreview-5841238372).
@@ -82,11 +85,34 @@
 ## 6. main 통합 실행 기록
 
 - 기준 main: `e0ff2f9c7b372560d9acfdb377ac23b820f4abfb`.
-- 실행 환경: macOS, R 4.6.1 / survival 3.8-12.
-- GitHub의 해당 커밋에서 R 코드·테스트 12개를 가져오고, 원본 TSV의 Git blob SHA를 대조해 바이트 동일성을 확인했다.
-- `Rscript R/run_all.R`: **6단계 모두 성공, 건너뜀 없음**.
-- `Rscript tests/test_week2_cox.R`: **PASS**.
-- `Rscript tests/test_week2_km.R`: **PASS**.
-- 현재 main 조합의 실행을 확인한 것이며, Windows에서 이번 main을 직접 재검증했다는 뜻은 아니다. Windows의 기존 조합 검증과 운영체제·패키지 차이 기록은 기존 리뷰를 참고한다.
-- `.gitattributes`는 R의 CSV 출력 자체를 LF로 바꾸지 않는다. 재실행 후 줄바꿈·실행 환경·마지막 수치 자릿수 차이와 실제 계산 차이를 구분한다.
-- 통합 실행 성공은 비례위험 가정 위반 해결이나 3주차 분석 완료를 뜻하지 않는다.
+- 조은은 GitHub의 해당 커밋에서 R 코드·테스트 12개를 가져오고 원본 TSV의 Git blob SHA를 대조한 별도 임시 폴더에서 실행했다.
+- **macOS·Windows 모두 main에서 6단계 성공·건너뜀 없음이 확인됐다.** 아래는 각 검증자의 확인 범위를 구분한 기록이다. 조은이 직접 Windows를 실행했다고 뜻하지 않는다.
+
+| 검증자 | 환경 | main 실행 확인 | 근거 |
+|---|---|---|---|
+| 조은 | macOS R 4.6.1 / survival 3.8-12 | `run_all.R` 6단계 성공, week2 Cox·KM 테스트 각각 PASS | 이 문서의 직접 실행 기록 |
+| 세은 | macOS, 독립 실행 | 같은 main에서 `run_all.R` 6단계 성공. KM CSV 마지막 자릿수 차이는 상대 오차 1e-12 이내 | [PR #12 리뷰](https://github.com/jodkeun-dotcom/Biostatistics/pull/12#pullrequestreview-5841709846) |
+| 영아 | 실제 Windows R 4.5.3 / survival 3.8-6 | 같은 main에서 `run_all.R` 6단계 성공·건너뜀 없음, week2 Cox·KM 테스트 각각 PASS, 원본 SHA-256 일치 | [PR #12 Windows 리뷰](https://github.com/jodkeun-dotcom/Biostatistics/pull/12#issuecomment-6767238476) |
+
+### 영아의 Windows 결과 대조 기록
+
+아래는 영아가 줄바꿈을 정규화한 후 커밋된 main과 비교해 보고한 결과다.
+
+| 비교 대상 | 확인 결과 |
+|---|---|
+| `results/week1/` CSV 13개 | 동일 |
+| 세은 CSV 7개 | 동일 |
+| 영아 KM CSV 11개 | 동일 |
+| 조은 Cox CSV 6개 | 문자열 열 동일, 숫자 마지막 자릿수 차이. 최대 상대 오차 **1.3×10⁻¹¹**(`cox_term_LR_tests.csv`) |
+| sessionInfo 2개·세은 PNG 2개 | 실행 환경·그래픽 장치에 따른 파일 차이 |
+
+- `.gitattributes`는 저장소·체크아웃의 줄바꿈을 지정하지만 R의 CSV 출력 자체나 부동소수점 출력 정밀도를 바꾸지 않는다. 줄바꿈·실행 환경·수치 마지막 자릿수 차이와 실제 계산 차이를 구분한다.
+- 코드에서 LF 출력을 보장하는 변경과 CSV 저장 자릿수 통일은 4절의 3주차 검토 과제로 남긴다.
+- 통합 실행 성공은 비례위험 가정 위반 해결, 공동 회의 개최 또는 3주차 분석 완료를 뜻하지 않는다.
+
+## 7. PR #12 리뷰 반영 기록
+
+- 세은·영아의 리뷰에 따라 영아의 후속 교차 검토·PR #10 Windows 검증 링크를 추가했다.
+- 세은의 독립 macOS 실행과 영아의 실제 Windows main 실행·결과 비교를 검증자별로 구분했다.
+- macOS KM의 1e-12 이내 차이와 Windows Cox의 최대 1.3×10⁻¹¹ 차이를 구분해 기록했다.
+- CSV 저장 자릿수 통일·Windows LF 출력 구현을 3주차 후속 항목으로 기록했으며 이번 PR에서 분석 코드·원본·수치를 변경하지 않았다.
