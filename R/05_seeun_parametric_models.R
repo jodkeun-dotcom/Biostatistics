@@ -8,7 +8,7 @@
 # 주의
 # - AFT 계수(β)는 log(시간)에 대한 계수다. Cox 계수와 그대로 비교하지 않는다.
 #   시간비(time ratio) = exp(β), 와이블 HR = exp(-β / scale), 지수 HR = exp(-β).
-# - 자료 범위(최대 약 355개월)를 벗어나는 장기 생존을 예측하지 않는다.
+# - 자료 범위(공통 표본 관측시간 0.1~351.0개월)를 벗어나는 장기 생존을 예측하지 않는다.
 # =============================================================================
 
 suppressPackageStartupMessages(library(survival))
@@ -91,7 +91,8 @@ for (g in names(grp_cols)) with(pts_grp[pts_grp$group == g, ],
 legend("topleft", paste("nodes", names(grp_cols)), col = grp_cols, lwd = 2, bty = "n")
 invisible(dev.off())
 
-# 그래프 보조 수치: 집단별 log(-log S) ~ log t 최소제곱 기울기 (형식적 검정 아님)
+# 그래프 보조 수치: 비보정 KM의 log(-log S) ~ log t 최소제곱 기울기.
+# 탐색용이며 다변량 모형의 shape 추정치나 비례위험 검정으로 해석하지 않는다.
 slopes <- do.call(rbind, lapply(names(grp_cols), function(g) {
   p <- pts_grp[pts_grp$group == g, ]
   f <- lm(log(-log(surv)) ~ log(time), data = p)
@@ -101,7 +102,7 @@ slopes <- do.call(rbind, lapply(names(grp_cols), function(g) {
 slopes <- rbind(data.frame(node_group = "All", n_event_times = nrow(pts_all),
                            ls_slope = round(coef(fit_line)[2], 3),
                            r_squared = round(summary(fit_line)$r.squared, 3)), slopes)
-cat("\n== log(-log S) vs log t 최소제곱 기울기 (그래프 보조, 검정 아님) ==\n")
+cat("\n== 비보정 KM log(-log S) vs log t 최소제곱 기울기 (탐색용, shape 추정·검정 아님) ==\n")
 print(slopes, row.names = FALSE)
 write.csv(slopes, file.path(out_dir, "seeun_loglog_slopes.csv"), row.names = FALSE)
 

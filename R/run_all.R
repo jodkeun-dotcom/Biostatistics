@@ -37,7 +37,7 @@ for (i in seq_along(steps)) {
     next
   }
   cat(sprintf("[%d] %s — %s: %s 실행 중...\n", i, s$who, s$what, s$file))
-  log_file <- file.path(log_dir, paste0(sprintf("%02d_", i), tools::file_path_sans_ext(basename(s$file)), ".log"))
+  log_file <- file.path(log_dir, paste0(sprintf("step%02d__", i), tools::file_path_sans_ext(basename(s$file)), ".log"))
   t0 <- Sys.time()
   code <- system2(rscript, s$file, stdout = log_file, stderr = log_file)
   status$seconds[i] <- round(as.numeric(difftime(Sys.time(), t0, units = "secs")), 1)
