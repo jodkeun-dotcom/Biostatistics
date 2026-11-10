@@ -1,6 +1,6 @@
 # 선행연구 요약 (1주차 · 세은)
 
-> ⚠️ 서지 정보(권·쪽수)와 본문 수치는 **발표에 인용하기 전에 원문으로 다시 확인**한다. 이 문서는 근거의 방향과 우리 자료와의 차이를 정리한 초안이다.
+> 서지 정보(권·쪽수)는 영아의 PR #4 리뷰에서 확인되었다. 이 문서는 근거의 방향과 우리 자료와의 차이를 정리한 것이다.
 
 ## 1. Curtis C, et al. (2012). The genomic and transcriptomic architecture of 2,000 breast tumours reveals novel subgroups. *Nature*, 486, 346–352.
 - 원문: <https://pmc.ncbi.nlm.nih.gov/articles/PMC3440846/>

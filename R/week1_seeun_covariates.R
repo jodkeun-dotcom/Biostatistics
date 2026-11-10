@@ -6,7 +6,7 @@
 # =============================================================================
 
 raw_path <- "data/raw/brca_metabric_clinical_data.tsv"
-out_dir  <- "output/week1_seeun"
+out_dir  <- "results/week1"
 dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
 
 metabric <- read.delim(raw_path, header = TRUE, sep = "\t", check.names = FALSE,
@@ -89,13 +89,32 @@ cat("\n== (e) HER2 Status vs HER2(SNP6) ==\n")
 print(table(HER2_Status = metabric[["HER2 Status"]],
             HER2_SNP6 = metabric[["HER2 status measured by SNP6"]], useNA = "ifany"))
 
+cat("\n== (f) 나이 결측 11명 = Cohort 결측 11명인가 ==\n")
+print(table(Age_missing = is.na(metabric[["Age at Diagnosis"]]),
+            Cohort_missing = is.na(metabric$Cohort)))
+
+cat("\n== (g) 원본 오타: ER(IHC)의 양성 값은 'Positve'로 기록됨 ==\n")
+print(unique(metabric[["ER status measured by IHC"]]))
+
+cat("\n== (h) Tumor Stage 결측 (전체 / 생존가용) — 림프절 정보 포함이라 사용하지 않음 ==\n")
+cat(sum(is.na(metabric[["Tumor Stage"]])), "/", sum(is.na(metabric[["Tumor Stage"]][has_os])), "\n")
+
+cat("\n== (i) 림프절 집단별 항암치료 비율(%) — 치료가 림프절의 매개변수라는 근거 ==\n")
+node_grp <- cut(metabric[["Lymph nodes examined positive"]], c(-1, 0, 3, 9, Inf),
+                labels = c("0", "1-3", "4-9", "10+"))
+chemo_by_node <- round(100 * prop.table(table(node_grp[has_os],
+                                              metabric$Chemotherapy[has_os]), 1), 1)
+print(chemo_by_node)
+write.csv(as.data.frame.matrix(chemo_by_node),
+          file.path(out_dir, "covariate_chemo_by_node.csv"))
+
 # -----------------------------------------------------------------------------
 # 5. 분석용 코딩 제안 (원본 미변경, 확인용 객체)
 #    - 기준 수준: 등급 1, ER/PR/HER2 Negative, 치료 NO
 #    - ER/PR/HER2는 범주형이므로 로그변환하지 않는다.
 #    - 등급은 순서형이지만 범주 3개로 두고 더미 처리(선형성 가정 회피)
 # -----------------------------------------------------------------------------
-cov <- data.frame(
+cov_df <- data.frame(
   patient_id = metabric[["Patient ID"]],
   age        = metabric[["Age at Diagnosis"]],
   size_mm    = metabric[["Tumor Size"]],
@@ -113,18 +132,20 @@ cov <- data.frame(
 src <- c(grade = "Neoplasm Histologic Grade", er = "ER Status", pr = "PR Status",
          her2 = "HER2 Status", chemo = "Chemotherapy", hormone = "Hormone Therapy",
          menopause = "Inferred Menopausal State")
-lost <- sapply(names(src), function(k) sum(is.na(cov[[k]])) - sum(is.na(metabric[[src[[k]]]])))
+lost <- sapply(names(src), function(k) sum(is.na(cov_df[[k]])) - sum(is.na(metabric[[src[[k]]]])))
 cat("\n== factor 변환으로 새로 생긴 NA (모두 0이어야 함) ==\n"); print(lost)
 stopifnot(all(lost == 0))
 
 base_vars <- c("age", "size_mm", "grade", "er", "pr", "her2")
-cc_base <- has_os & complete.cases(cov[base_vars])
-cc_trt  <- cc_base & complete.cases(cov[c("chemo", "hormone")])
-cat("\n== 보정변수 가용 인원 (림프절 결측은 조은 담당이라 여기서 제외하지 않음) ==\n")
+cc_base <- has_os & complete.cases(cov_df[base_vars])
+cc_trt  <- cc_base & complete.cases(cov_df[c("chemo", "hormone")])
+cat("\n== 보정변수 가용 인원 ==\n")
 avail <- data.frame(
   set = c("전체 원본", "생존정보 가용", "+ 기본 보정변수(나이·크기·등급·ER/PR/HER2) 완전",
-          "+ 치료 변수(항암·호르몬) 완전"),
-  n = c(nrow(cov), sum(has_os), sum(cc_base), sum(cc_trt)))
+          "+ 치료 변수(항암·호르몬) 완전",
+          "기본 보정변수 완전 + 림프절 수 있음 (조은 전처리와 맞출 기준값)"),
+  n = c(nrow(cov_df), sum(has_os), sum(cc_base), sum(cc_trt),
+        sum(cc_base & !is.na(metabric[["Lymph nodes examined positive"]]))))
 print(avail, row.names = FALSE)
 write.csv(avail, file.path(out_dir, "covariate_availability.csv"), row.names = FALSE)
 
