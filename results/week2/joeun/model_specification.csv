@@ -1,0 +1,5 @@
+"model","formula"
+"M1","Surv(time_months, event) ~ node_group"
+"M2","Surv(time_months, event) ~ node_group + age + size_mm + grade +      er + pr + her2"
+"M3","Surv(time_months, event) ~ node_group + age + size_mm + grade +      er + pr + her2 + chemo + hormone"
+"S_cohort","Surv(time_months, event) ~ node_group + age + size_mm + grade +      er + pr + her2 + strata(cohort)"
