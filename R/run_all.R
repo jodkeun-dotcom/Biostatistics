@@ -14,7 +14,7 @@ steps <- list(
   list(who = "공동",  what = "공통 전처리 테스트",        file = "tests/test_common_preprocessing.R"),
   list(who = "영아",  what = "기술통계·KM·log-rank",      file = "R/06_youngah_km_logrank.R"),
   list(who = "세은",  what = "지수·와이블 모수모형",       file = "R/05_seeun_parametric_models.R"),
-  list(who = "조은",  what = "다변량 Cox·가설검정",        file = "R/07_joeun_cox_models.R")
+  list(who = "조은",  what = "다변량 Cox·가설검정",        file = "R/05_joeun_cox.R")
 )
 # 분석 순서는 수업 흐름(KM → log-rank → 지수·와이블 → Cox)을 따른다.
 # 파일 번호는 작성 순서이므로 실행 순서와 다를 수 있다.
