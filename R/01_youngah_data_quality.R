@@ -4,7 +4,7 @@
 #   2) 주요 변수별 결측 수·비율, 범위(연속형) / 수준별 빈도(범주형)
 #   3) 전체 인원 → 생존정보 가용 → 림프절 가용 → 기본 보정변수 가용 인원
 #   4) 이상값·주의 기록 목록
-#   5) MB·MTS-T 두 ID로 같은 환자가 들어 있을 가능성(중복 의심 쌍) 기록
+#   5) 서로 다른 ID로 같은 환자가 들어 있을 가능성(중복 의심 쌍) 기록
 # 원본은 읽기만 하고 수정하지 않는다. 결측 대체·제외는 이 코드에서 하지 않는다.
 # 실행: 저장소 최상위 폴더를 작업 폴더로 두고 source("R/01_youngah_data_quality.R")
 # 패키지: base R만 사용 (SHA-256은 운영체제 명령으로 계산, 실패 시 NA)
@@ -271,39 +271,51 @@ print(flag_list, row.names = FALSE)
 save_csv(flag_list, "table5_flagged_patients")
 
 # ---------------------------------------------------------------------
-# 5. 중복 의심: 같은 환자가 MB와 MTS-T 두 ID로 들어 있는가
-#    Patient ID는 2,509개 모두 다르지만, 아래 7개 값이 모두 같은 MB–MTS-T 쌍은
-#    같은 환자일 가능성이 높다(같은 기준으로 MB끼리는 일치 쌍이 없다).
-#    추정 연결이므로 값을 옮기거나 합치지 않고 기록만 한다.
+# 5. 중복 의심: 같은 환자가 서로 다른 Patient ID로 들어 있는가
+#    Patient ID는 2,509개 모두 다르지만, 아래 7개 값이 모두 비결측이고 완전히 같은
+#    기록 쌍은 같은 환자일 가능성이 있다. 접두어 조합(MB–MTS-T, MB–MB 등)을 구분해
+#    기록한다. 같은 환자로 확정하지 않으며, 값을 옮기거나 합치거나 환자 수를
+#    다시 세지 않는다(추정 연결이므로 기록만 한다).
 # ---------------------------------------------------------------------
 dup_keys <- c("Age at Diagnosis", "Tumor Size", "Neoplasm Histologic Grade", "ER Status",
               "Nottingham prognostic index", "Relapse Free Status (Months)",
               "Relapse Free Status")
-dup_cols <- c("Patient ID", dup_keys, "Cohort", "Lymph nodes examined positive")
-mb_part  <- metabric[id_prefix == "MB"    & complete.cases(metabric[dup_keys]), dup_cols]
-mts_part <- metabric[id_prefix == "MTS-T" & complete.cases(metabric[dup_keys]), dup_cols]
-dup_pairs <- merge(mb_part, mts_part, by = dup_keys, suffixes = c(".mb", ".mts"))
+dup_src <- data.frame(
+  ID         = metabric[["Patient ID"]],
+  접두어     = id_prefix,
+  Cohort     = metabric$Cohort,
+  생존정보   = ifelse(has_surv, "있음", "없음"),
+  양성림프절 = ln,
+  분석표본   = has_base,
+  metabric[dup_keys], check.names = FALSE
+)[complete.cases(metabric[dup_keys]), ]
+dup_pairs <- merge(dup_src, dup_src, by = dup_keys, suffixes = c("_1", "_2"))
+dup_pairs <- dup_pairs[dup_pairs$ID_1 < dup_pairs$ID_2, , drop = FALSE]   # 자기 자신·역순 제거
 dup_tab <- data.frame(
-  MB_ID            = dup_pairs[["Patient ID.mb"]],
-  MTS_T_ID         = dup_pairs[["Patient ID.mts"]],
-  진단나이         = dup_pairs[["Age at Diagnosis"]],
-  종양크기         = dup_pairs[["Tumor Size"]],
-  등급             = dup_pairs[["Neoplasm Histologic Grade"]],
-  NPI              = dup_pairs[["Nottingham prognostic index"]],
-  무재발_개월      = dup_pairs[["Relapse Free Status (Months)"]],
-  MB_Cohort        = dup_pairs[["Cohort.mb"]],
-  MTS_T_Cohort     = dup_pairs[["Cohort.mts"]],
-  MB_양성림프절    = dup_pairs[["Lymph nodes examined positive.mb"]],
-  MTS_T_양성림프절 = dup_pairs[["Lymph nodes examined positive.mts"]],
-  MB_분석표본_포함 = dup_pairs[["Patient ID.mb"]] %in% metabric[["Patient ID"]][has_base],
+  유형           = paste(dup_pairs$접두어_1, dup_pairs$접두어_2, sep = "–"),
+  ID_1           = dup_pairs$ID_1,
+  ID_2           = dup_pairs$ID_2,
+  진단나이       = dup_pairs[["Age at Diagnosis"]],
+  종양크기       = dup_pairs[["Tumor Size"]],
+  등급           = dup_pairs[["Neoplasm Histologic Grade"]],
+  NPI            = dup_pairs[["Nottingham prognostic index"]],
+  무재발_개월    = dup_pairs[["Relapse Free Status (Months)"]],
+  Cohort_1       = dup_pairs$Cohort_1,
+  Cohort_2       = dup_pairs$Cohort_2,
+  생존정보_1     = dup_pairs$생존정보_1,
+  생존정보_2     = dup_pairs$생존정보_2,
+  양성림프절_1   = dup_pairs$양성림프절_1,
+  양성림프절_2   = dup_pairs$양성림프절_2,
+  분석표본_포함  = dup_pairs$분석표본_1 | dup_pairs$분석표본_2,
   check.names = FALSE
 )
-dup_tab <- dup_tab[order(dup_tab$MB_ID), , drop = FALSE]
-cat("\n== 중복 의심 MB–MTS-T 쌍:", nrow(dup_tab), "쌍 ==\n")
+dup_tab <- dup_tab[order(dup_tab$유형, dup_tab$ID_1), , drop = FALSE]
+cat("\n== 중복 의심 쌍(7개 값 완전 일치) ==\n")
+print(table(유형 = dup_tab$유형))
 print(dup_tab, row.names = FALSE)
 save_csv(dup_tab, "table6_possible_duplicates")
-# 현재 분석 표본(④)에 중복 의심 환자가 없는지 확인
-stopifnot(!any(dup_tab$MB_분석표본_포함))
+# 현재 분석 표본(④)에 중복 의심 기록이 하나도 없는지 확인
+stopifnot(!any(dup_tab$분석표본_포함))
 
 # 참고 분포(원값 확인용, 집단화는 조은 담당)
 print(table(`양성 림프절 수` = cut(ln, c(-Inf, 0, 3, 9, Inf),
