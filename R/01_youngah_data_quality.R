@@ -12,8 +12,12 @@
 # =====================================================================
 
 raw_path <- "data/raw/brca_metabric_clinical_data.tsv"
-out_dir  <- "output/week1_youngah"
+out_dir  <- "results/week1"            # 팀 공통 결과 폴더(조은 PR #6·세은 PR #4와 통일)
 dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
+save_csv <- function(x, name) {         # 파일명 앞에 youngah_를 붙여 팀원 결과와 구분
+  write.csv(x, file.path(out_dir, paste0("youngah_", name, ".csv")),
+            row.names = FALSE, fileEncoding = "UTF-8")
+}
 
 # ---------------------------------------------------------------------
 # 1. 원본 파일 정보와 불러오기
@@ -48,6 +52,7 @@ file_info <- data.frame(
         paste(unique(metabric[["Study ID"]]), collapse = ","))
 )
 print(file_info, row.names = FALSE)
+save_csv(file_info, "table0_file_info")
 stopifnot(!anyDuplicated(metabric[["Patient ID"]]))
 
 # ---------------------------------------------------------------------
@@ -69,11 +74,18 @@ key_vars <- c(
 role <- c(rep("생존 결과", 3), "핵심 설명변수", rep("기본 보정", 6),
           rep("추가 검토", 4), rep("중복 주의", 2))
 
+# 숫자로 저장돼 있지만 범주형인 변수: 사분위수 대신 수준별 빈도(수준 순서)로 요약
+coded_cat <- c("Neoplasm Histologic Grade", "Tumor Stage", "Cohort")
+
 n_all <- nrow(metabric)
 summ_one <- function(v) {
   x <- metabric[[v]]
   n_na <- sum(is.na(x))
-  if (is.numeric(x)) {
+  if (v %in% coded_cat) {
+    tb <- table(x)
+    rng <- paste0(names(tb), " ", as.integer(tb), collapse = "; ")
+    type <- "범주(숫자 코드)"
+  } else if (is.numeric(x)) {
     q <- quantile(x, c(0, .25, .5, .75, 1), na.rm = TRUE)
     rng <- sprintf("최소 %s / Q1 %s / 중앙 %s / Q3 %s / 최대 %s",
                    round(q[1], 2), round(q[2], 2), round(q[3], 2),
@@ -91,8 +103,7 @@ summ_one <- function(v) {
 missing_tab <- do.call(rbind, lapply(key_vars, summ_one))
 missing_tab <- cbind(역할 = role, missing_tab)
 print(missing_tab, row.names = FALSE, right = FALSE)
-write.csv(missing_tab, file.path(out_dir, "table1_missing_range.csv"),
-          row.names = FALSE, fileEncoding = "UTF-8")
+save_csv(missing_tab, "table1_missing_range")
 
 # 전체 39개 열 결측 현황(참고용)
 all_missing <- data.frame(
@@ -101,8 +112,7 @@ all_missing <- data.frame(
   row.names = NULL, check.names = FALSE
 )
 all_missing$결측비율 <- sprintf("%.1f%%", 100 * all_missing$결측수 / n_all)
-write.csv(all_missing, file.path(out_dir, "table_all39_missing.csv"),
-          row.names = FALSE, fileEncoding = "UTF-8")
+save_csv(all_missing, "table_all39_missing")
 
 # ---------------------------------------------------------------------
 # 3. 단계별 가용 인원 (제외 결정이 아니라 현황 확인)
@@ -137,32 +147,59 @@ flow <- data.frame(
 )
 flow$원본대비 <- sprintf("%.1f%%", 100 * flow$인원 / n_all)
 print(flow, row.names = FALSE)
-write.csv(flow, file.path(out_dir, "table2_available_n.csv"),
-          row.names = FALSE, fileEncoding = "UTF-8")
+save_csv(flow, "table2_available_n")
 
 # 생존정보가 있는 사람 중 변수별 결측 (어느 변수가 인원을 줄이는지)
+# Tumor Stage·NPI는 기본 모형에 넣지 않지만 세은 변수 사전과 표기를 맞추려고 함께 기록
+loss_vars <- c("Lymph nodes examined positive", base_cov, add_cov,
+               "Nottingham prognostic index", "Tumor Stage")
 loss_in_surv <- data.frame(
-  변수 = c("Lymph nodes examined positive", base_cov, add_cov),
-  생존정보_가용자_중_결측 = vapply(c("Lymph nodes examined positive", base_cov, add_cov),
+  변수 = loss_vars,
+  전체_결측 = vapply(loss_vars, function(v) sum(is.na(metabric[[v]])), integer(1)),
+  생존정보_가용자_중_결측 = vapply(loss_vars,
                          function(v) sum(is.na(metabric[[v]][has_surv])), integer(1)),
   row.names = NULL, check.names = FALSE
 )
 print(loss_in_surv, row.names = FALSE)
+save_csv(loss_in_surv, "table2b_missing_in_survival")
+
+# 교차표를 행 이름 없이 저장한다(첫 열에 행 구분을 따로 둔다; NA는 "결측"으로 표기).
+cross_df <- function(tab, row_name) {
+  m <- as.data.frame.matrix(tab)
+  labels <- dimnames(tab)[[1]]            # rownames(m)는 X1·NA.처럼 바뀌므로 원래 이름 사용
+  labels[is.na(labels)] <- "결측"
+  out <- data.frame(labels, m, row.names = NULL, check.names = FALSE)
+  names(out)[1] <- row_name
+  out
+}
+survival_label <- factor(ifelse(has_surv, "있음", "없음"), levels = c("있음", "없음"))
+id_prefix <- sub("-.*", "", metabric[["Patient ID"]])
+cohort_label <- ifelse(is.na(metabric$Cohort), "결측", as.character(metabric$Cohort))
 
 # 생존정보 결측과 Cohort의 관계
-cohort_tab <- table(Cohort = metabric$Cohort,
-                    생존정보 = ifelse(has_surv, "있음", "없음"), useNA = "ifany")
+cohort_tab <- table(Cohort = metabric$Cohort, 생존정보 = survival_label, useNA = "ifany")
 print(cohort_tab)
-write.csv(as.data.frame.matrix(cohort_tab), file.path(out_dir, "table3_cohort_by_survival.csv"),
-          fileEncoding = "UTF-8")
+save_csv(cross_df(cohort_tab, "Cohort"), "table3_cohort_by_survival")
 
 # 생존정보 결측과 Patient ID 접두어(MB- / MTS-T)의 관계
-id_prefix <- sub("-.*", "", metabric[["Patient ID"]])
-prefix_tab <- table(`ID 접두어` = id_prefix,
-                    생존정보 = ifelse(has_surv, "있음", "없음"))
+prefix_tab <- table(`ID 접두어` = id_prefix, 생존정보 = survival_label)
 print(prefix_tab)
-write.csv(as.data.frame.matrix(prefix_tab), file.path(out_dir, "table3b_idprefix_by_survival.csv"),
-          fileEncoding = "UTF-8")
+save_csv(cross_df(prefix_tab, "ID 접두어"), "table3b_idprefix_by_survival")
+
+# Cohort × ID 접두어별 생존정보: Cohort 1의 결측이 MTS-T 때문인지 확인
+cohort_prefix <- as.data.frame(table(cohort_label, id_prefix, survival_label),
+                               stringsAsFactors = FALSE)
+names(cohort_prefix) <- c("Cohort", "ID 접두어", "생존정보", "인원")
+cohort_prefix <- cohort_prefix[cohort_prefix$인원 > 0, , drop = FALSE]
+cohort_prefix <- cohort_prefix[order(cohort_prefix[[1]], cohort_prefix[[2]],
+                                     cohort_prefix[[3]]), ]
+print(cohort_prefix, row.names = FALSE)
+save_csv(cohort_prefix, "table3c_cohort_idprefix_survival")
+
+# 생존정보 결측 528명 = MTS-T 전원 + MB 4명(모두 Cohort 1)인지 확인
+mb_no_surv <- id_prefix == "MB" & !has_surv
+stopifnot(all(!has_surv[id_prefix == "MTS"]), sum(mb_no_surv) == 4L,
+          all(metabric$Cohort[mb_no_surv] %in% 1))
 
 # ---------------------------------------------------------------------
 # 4. 이상값·일관성 점검
@@ -206,27 +243,32 @@ checks <- data.frame(
   check.names = FALSE
 )
 print(checks, row.names = FALSE)
-write.csv(checks, file.path(out_dir, "table4_outlier_checks.csv"),
-          row.names = FALSE, fileEncoding = "UTF-8")
+save_csv(checks, "table4_outlier_checks")
 
 # 개별 확인이 필요한 환자 목록(조은·세은에게 전달)
-flag_rows <- which(
-  (os_time < 1 & !is.na(os_time)) |
-  (os_status == "1:DECEASED" & is.na(metabric[["Patient's Vital Status"]])) |
-  (metabric[["Tumor Size"]] > 100 & !is.na(metabric[["Tumor Size"]])) |
-  (ln >= 30 & !is.na(ln))
+flag_rules <- list(
+  "OS 시간 < 1개월"                  = os_time < 1 & !is.na(os_time),
+  "DECEASED인데 Vital Status 결측"    = os_status %in% "1:DECEASED" &
+                                       is.na(metabric[["Patient's Vital Status"]]),
+  "Tumor Size > 100"                 = metabric[["Tumor Size"]] > 100 &
+                                       !is.na(metabric[["Tumor Size"]]),
+  "양성 림프절 수 ≥ 30"               = ln >= 30 & !is.na(ln),
+  "MB 환자인데 생존정보 결측"          = mb_no_surv
 )
-flag_list <- metabric[flag_rows, c("Patient ID", "Overall Survival (Months)",
+flag_mat  <- do.call(cbind, flag_rules)
+flag_rows <- which(rowSums(flag_mat) > 0)
+flag_list <- metabric[flag_rows, c("Patient ID", "Cohort", "Overall Survival (Months)",
                                    "Overall Survival Status", "Patient's Vital Status",
                                    "Lymph nodes examined positive", "Tumor Size",
-                                   "Age at Diagnosis")]
+                                   "Neoplasm Histologic Grade", "Age at Diagnosis")]
+flag_list$확인_사유 <- apply(flag_mat[flag_rows, , drop = FALSE], 1,
+                         function(k) paste(names(flag_rules)[k], collapse = "; "))
 print(flag_list, row.names = FALSE)
-write.csv(flag_list, file.path(out_dir, "table5_flagged_patients.csv"),
-          row.names = FALSE, fileEncoding = "UTF-8")
+save_csv(flag_list, "table5_flagged_patients")
 
 # 참고 분포(원값 확인용, 집단화는 조은 담당)
 print(table(`양성 림프절 수` = cut(ln, c(-Inf, 0, 3, 9, Inf),
                                 labels = c("0", "1-3", "4-9", "10+")), useNA = "ifany"))
 print(table(`Neoplasm Histologic Grade` = metabric[["Neoplasm Histologic Grade"]], useNA = "ifany"))
 
-cat("\n결과 저장 위치:", normalizePath(out_dir), "\n")
+cat("\n결과 저장 위치:", normalizePath(out_dir), "(youngah_*.csv)\n")

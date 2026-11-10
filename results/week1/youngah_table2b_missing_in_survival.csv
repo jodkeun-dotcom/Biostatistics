@@ -1,0 +1,14 @@
+"변수","전체_결측","생존정보_가용자_중_결측"
+"Lymph nodes examined positive",266,76
+"Age at Diagnosis",11,0
+"Tumor Size",149,26
+"Neoplasm Histologic Grade",121,88
+"ER Status",40,0
+"PR Status",529,1
+"HER2 Status",529,1
+"Chemotherapy",529,1
+"Hormone Therapy",529,1
+"Inferred Menopausal State",529,1
+"Cohort",11,0
+"Nottingham prognostic index",222,1
+"Tumor Stage",721,515
