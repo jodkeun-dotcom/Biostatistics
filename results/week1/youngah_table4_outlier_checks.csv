@@ -1,0 +1,15 @@
+"점검","해당수"
+"OS 시간 = 0",1
+"OS 시간 < 0",0
+"OS 시간 < 1개월(0 포함)",3
+"OS 시간 > 300개월",13
+"OS 시간·상태 중 하나만 결측",0
+"OS 상태 DECEASED인데 Vital Status 결측",1
+"OS 상태와 Vital Status 불일치(LIVING↔Died, DECEASED↔Living)",0
+"양성 림프절 수 정수 아님",0
+"양성 림프절 수 ≥ 10",119
+"양성 림프절 수 ≥ 30",5
+"Tumor Size > 100 (mm)",8
+"진단 나이 < 30세",17
+"ER IHC 열 철자 'Positve' 사용 행",1817
+"ER Status와 ER IHC 불일치 행",128
