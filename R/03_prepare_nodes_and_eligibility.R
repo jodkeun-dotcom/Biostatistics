@@ -88,7 +88,8 @@ prepare_nodes_and_eligibility <- function(metabric, output_dir = ".") {
   }
   write.csv(metabric[!metabric$eligible_basic,
                     c("Patient ID", "time_months", "event", "nodes_positive", "exclusion_reason")],
-            file.path(results_dir, "eligibility_issues.csv"), row.names = FALSE, na = "")
+            file.path(results_dir, "eligibility_issues.csv"), row.names = FALSE, na = "",
+            fileEncoding = "UTF-8")
   saveRDS(metabric, file.path(processed_dir, "metabric_all_flagged.rds"))
   saveRDS(analysis_basic, file.path(processed_dir, "metabric_basic_eligible.rds"))
   print(flow, row.names = FALSE)

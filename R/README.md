@@ -10,7 +10,7 @@ table(analysis_common$node_group)
 table(analysis_common$event)
 ```
 
-04번은 03번→02번→01번을 순서대로 실행해 보정변수까지 통합한다. 터미널에서는 `Rscript R/03_prepare_nodes_and_eligibility.R`, 검증은 `Rscript tests/test_week1_preprocessing.R`로 실행한다.
+04번은 03번→02번→01번을 순서대로 실행해 보정변수까지 통합한다. 터미널에서는 `Rscript R/04_prepare_common.R`로 실행한다. 검증은 `Rscript tests/test_week1_preprocessing.R`와 `Rscript tests/test_common_preprocessing.R`를 모두 실행한다.
 
 ## 변수와 분석 대상
 
