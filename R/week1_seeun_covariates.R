@@ -99,7 +99,7 @@ print(unique(metabric[["ER status measured by IHC"]]))
 cat("\n== (h) Tumor Stage 결측 (전체 / 생존가용) — 림프절 정보 포함이라 사용하지 않음 ==\n")
 cat(sum(is.na(metabric[["Tumor Stage"]])), "/", sum(is.na(metabric[["Tumor Stage"]][has_os])), "\n")
 
-cat("\n== (i) 림프절 집단별 항암치료 비율(%) — 치료가 림프절의 매개변수라는 근거 ==\n")
+cat("\n== (i) 림프절 집단별 항암치료 비율(%) — 기술 통계 (매개효과 근거로 해석하지 않음) ==\n")
 node_grp <- cut(metabric[["Lymph nodes examined positive"]], c(-1, 0, 3, 9, Inf),
                 labels = c("0", "1-3", "4-9", "10+"))
 chemo_by_node <- round(100 * prop.table(table(node_grp[has_os],
