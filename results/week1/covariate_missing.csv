@@ -1,0 +1,13 @@
+"variable","class","n_missing_all","pct_missing_all","n_missing_os","pct_missing_os"
+"Age at Diagnosis","numeric",11,0.4,0,0
+"Tumor Size","numeric",149,5.9,26,1.3
+"Neoplasm Histologic Grade","integer",121,4.8,88,4.4
+"ER Status","character",40,1.6,0,0
+"PR Status","character",529,21.1,1,0.1
+"HER2 Status","character",529,21.1,1,0.1
+"Chemotherapy","character",529,21.1,1,0.1
+"Hormone Therapy","character",529,21.1,1,0.1
+"Inferred Menopausal State","character",529,21.1,1,0.1
+"Cohort","integer",11,0.4,0,0
+"ER status measured by IHC","character",83,3.3,43,2.2
+"HER2 status measured by SNP6","character",529,21.1,1,0.1

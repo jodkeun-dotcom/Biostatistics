@@ -1,0 +1,27 @@
+"variable","level","n"
+"Neoplasm Histologic Grade","1",169
+"Neoplasm Histologic Grade","2",771
+"Neoplasm Histologic Grade","3",953
+"Neoplasm Histologic Grade","<NA>",88
+"ER Status","Negative",474
+"ER Status","Positive",1507
+"PR Status","Negative",940
+"PR Status","Positive",1040
+"PR Status","<NA>",1
+"HER2 Status","Negative",1733
+"HER2 Status","Positive",247
+"HER2 Status","<NA>",1
+"Chemotherapy","NO",1568
+"Chemotherapy","YES",412
+"Chemotherapy","<NA>",1
+"Hormone Therapy","NO",764
+"Hormone Therapy","YES",1216
+"Hormone Therapy","<NA>",1
+"Inferred Menopausal State","Post",1556
+"Inferred Menopausal State","Pre",424
+"Inferred Menopausal State","<NA>",1
+"Cohort","1",522
+"Cohort","2",288
+"Cohort","3",763
+"Cohort","4",238
+"Cohort","5",170
