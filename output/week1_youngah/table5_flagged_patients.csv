@@ -1,0 +1,18 @@
+"Patient ID","Overall Survival (Months)","Overall Survival Status","Patient's Vital Status","Lymph nodes examined positive","Tumor Size","Age at Diagnosis"
+"MB-0112",39.1666666666667,"1:DECEASED","Died of Disease",14,150,83.89
+"MB-0284",0,"0:LIVING","Living",0,NA,51.42
+"MB-0361",15.0666666666667,"1:DECEASED","Died of Other Causes",41,24,40.5
+"MB-0406",96.9,"1:DECEASED","Died of Disease",17,180,69.32
+"MB-0627",0.766666666666667,"0:LIVING","Living",0,20,54.1
+"MB-0660",18.9333333333333,"1:DECEASED","Died of Disease",22,160,52.43
+"MB-3436",50.7666666666667,"1:DECEASED","Died of Disease",6,130,38.2
+"MB-5130",255,"1:DECEASED",NA,0,15,58.61
+"MB-6063",15.6,"1:DECEASED","Died of Disease",16,120,58.9
+"MB-6224",35.4666666666667,"1:DECEASED","Died of Disease",31,10,66.94
+"MB-6229",0.1,"1:DECEASED","Died of Disease",0,15,75.33
+"MB-7148",19,"1:DECEASED","Died of Disease",NA,130,62.97
+"MB-7165",147.166666666667,"0:LIVING","Living",1,182,28.78
+"MB-7283",28.8666666666667,"1:DECEASED","Died of Disease",33,30,54.42
+"MB-7297",175.966666666667,"1:DECEASED","Died of Disease",45,25,62.9
+"MTS-T0079",NA,NA,NA,30,75,78
+"MTS-T1134",NA,NA,NA,19,130,62.97
