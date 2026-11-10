@@ -54,3 +54,6 @@ rsconnect/
 /results/week1/os_event_issues.csv
 
 /results/week1/eligibility_issues.csv
+
+# run_all.R step logs (regenerated)
+/results/run_logs/

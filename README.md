@@ -130,4 +130,4 @@ Rscript R/04_prepare_common.R
 
 ## 2주차 교차 검토 기록
 
-[교차 검토·완료 기준 체크리스트](docs/week2_cross_review_checklist.md)에 세 방향 검토의 근거와 완료/미완료 항목을 정리했습니다. 공동 회의·건너뜀 없는 전원 통합 실행·3주차 상세 진단은 별도로 확인합니다.
+[교차 검토·완료 기준 체크리스트](docs/week2_cross_review_checklist.md)에 세 방향 검토, 관련 PR 병합, main 통합 실행 6단계 성공을 기록했습니다. 공동 회의와 3주차 상세 진단은 남아 있습니다.
