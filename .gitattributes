@@ -1,14 +1,25 @@
-# 운영체제와 상관없이 텍스트 파일의 줄바꿈을 LF로 통일한다.
-# Windows에서 write.csv가 CRLF로 저장해도 Git에는 LF로 기록되어
-# 재실행 후 results/ CSV가 "수정됨"으로 보이지 않는다.
+# 텍스트 파일의 저장소 정규형과 체크아웃 줄바꿈을 LF로 지정한다.
+# 주의: 이 설정은 R의 write.csv가 작업 폴더에 쓰는 줄바꿈을 바꾸지 않는다.
+# Windows에서 CSV를 CRLF로 다시 쓰면, 내용 차이가 없어도 재실행 직후
+# git status에 수정(M) 표시가 남을 수 있다. git diff로 내용 차이가 없는지
+# 확인하고, git add --renormalize . 로 정규화하면 표시가 사라진다.
+
+# 기본값: Git이 텍스트로 판별한 모든 파일(.gitignore, .yml, .Rmd 등)
+* text=auto eol=lf
+
+# 분석 코드·결과·문서
 *.csv  text eol=lf
 *.R    text eol=lf
 *.md   text eol=lf
 *.txt  text eol=lf
 
 # 원본 자료는 바이트 그대로 보존한다(SHA-256 유지).
-# Windows 체크아웃에서도 줄바꿈 변환을 하지 않는다.
-data/raw/*.tsv -text
+# 아래 줄이 위의 기본값보다 우선한다.
+data/raw/*.tsv -text -eol
 
-# 그림은 이진 파일
+# 이진 파일
 *.png  binary
+*.jpg  binary
+*.pdf  binary
+*.pptx binary
+*.rds  binary
