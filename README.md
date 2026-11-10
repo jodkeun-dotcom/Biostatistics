@@ -40,7 +40,7 @@
 
 ## 현재 완료한 작업
 
-조은의 1주차 첫 작업: **생존시간의 숫자형 정리 및 검증**.
+조은의 1주차 작업: **생존시간·사건·림프절 집단·제외 처리안 및 영아·세은 확인 내용을 반영한 공통 전처리 코드 통합**.
 
 | 확인 항목 | 결과 |
 |---|---:|
@@ -53,25 +53,37 @@
 | 음수 시간 | 0 |
 | 관측시간 범위 | 0~355.2개월 |
 
-0개월 기록과 결측 행은 삭제하지 않았으며 원본 열도 보존했습니다. 사건 코딩·림프절 집단 생성·최종 대상자 선정은 후속 작업입니다.
+0개월 기록과 결측 행은 삭제하지 않았으며 원본 열도 보존했습니다. 사건 코딩은 사망 1,144명→1·중도절단 837명→0·결측 528명→NA로 검증했습니다. 미확인 상태는 0명이며, 미확인 값이 들어와도 NA로 유지합니다. 림프절 집단 생성과 기본 적격 기준을 구현했습니다. 원본을 보존하고 시간 > 0, 사건 확인, 림프절 정보 유효 조건을 적용하면 1,904명(사망 1,104명·중도절단 800명)이 남습니다. 영아·세은의 확인을 합쳐 나이·종양 크기·등급·ER/PR/HER2·치료까지 완전한 공통 표본 1,815명(사망 1,041명·중도절단 774명)을 생성했습니다.
 
 ## 실행 방법
 
-현재 전처리 코드는 [PR #6의 `joeun/week1-os-time` 브랜치](https://github.com/jodkeun-dotcom/Biostatistics/tree/joeun/week1-os-time)에 있습니다. R을 설치하고 해당 브랜치를 내려받은 뒤, 저장소 최상위 폴더를 작업 폴더로 설정합니다. 현재 전처리 코드는 추가 패키지 없이 실행됩니다.
+R을 설치하고 저장소를 내려받은 뒤, 저장소 최상위 폴더를 작업 폴더로 설정합니다. 현재 전처리 코드는 추가 패키지 없이 실행됩니다.
 
 ```r
 source("R/01_prepare_os_time.R")
 str(metabric$time_months)
 summary(metabric$time_months)
+
+# 시간 정리부터 사건 코딩까지 실행
+source("R/02_prepare_os_event.R")
+table(metabric$event, useNA = "ifany")
+
+# 림프절 집단 생성과 기본 적격 자료까지 실행
+source("R/03_prepare_nodes_and_eligibility.R")
+table(analysis_basic$node_group)
+
+# 보정변수까지 포함한 팀 공통 표본
+source("R/04_prepare_common.R")
+table(analysis_common$node_group)
 ```
 
 터미널에서는 다음 명령을 사용합니다.
 
 ```sh
-Rscript R/01_prepare_os_time.R
+Rscript R/04_prepare_common.R
 ```
 
-[전처리 코드 상세 안내](https://github.com/jodkeun-dotcom/Biostatistics/blob/joeun/week1-os-time/R/README.md)를 참고하세요. 실행하면 중간 RDS, 검증 집계표, 행별 확인표가 생성됩니다.
+[전처리 코드 상세 안내](R/README.md)를 참고하세요. 실행하면 중간 RDS, 검증 집계표, 행별 확인표가 생성됩니다.
 
 ## 폴더 안내
 
@@ -101,3 +113,13 @@ Rscript R/01_prepare_os_time.R
 ## 제출 계획
 
 확인한 과제 공지 기준으로 PPT 10~15장, 분석 코드와 데이터셋을 제출하고 10분 발표 및 5분 질의응답을 준비합니다. 교수님의 후속 안내가 있으면 이를 우선합니다.
+
+## 기본 분석 대상과 처리안
+
+양성 림프절 개수 집단은 0개 993명 / 1~3개 604명 / 4~9개 204명 / 10개 이상 103명입니다. N 병기로 재구성하지 않습니다.
+
+[시간 0·음수·결측 및 순차 제외 처리안](results/week1/PROCESSING_NOTES.md), [기본 적격 집단별 결과](results/week1/node_groups_basic.csv)를 참고하세요. 검증은 `Rscript tests/test_week1_preprocessing.R`로 실행합니다.
+
+## 공통 전처리 통합 완료
+
+[영아·세은 확인 내용과 공통 표본 결정 기록](results/week1/COMMON_PREPROCESSING.md)을 참고하세요. 공통 표본 1,815명은 0개 937명 / 1~3개 583명 / 4~9개 195명 / 10개 이상 100명입니다. 원본 파일·행·기존 열을 보존하며 완전사례 분석의 선택 편향 가능성을 보고합니다. 검증은 `Rscript tests/test_common_preprocessing.R`로 실행합니다.
