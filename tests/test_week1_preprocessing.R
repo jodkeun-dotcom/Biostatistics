@@ -7,6 +7,7 @@ stopifnot(identical(as.character(nodes$group),
                     c("0", "1-3", "1-3", "4-9", "4-9", "10+", "10+",
                       rep(NA_character_, 6))),
           sum(nodes$missing) == 2, sum(nodes$invalid) == 4,
+          !is.ordered(nodes$group),
           identical(levels(nodes$group), c("0", "1-3", "4-9", "10+")))
 status <- parse_os_status(c("1:DECEASED", "0:LIVING", "", NA, "unknown", "0", "1"))
 stopifnot(identical(status$event, c(1L, 0L, rep(NA_integer_, 5))))
