@@ -48,3 +48,8 @@ po/*~
 
 # RStudio Connect folder
 rsconnect/
+
+# Regenerated intermediate data and row-level audit files
+/data/processed/
+/results/week1/os_time_issues.csv
+/results/week1/os_event_issues.csv
