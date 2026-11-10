@@ -57,7 +57,7 @@
 
 ## 실행 방법
 
-R을 설치하고 이 저장소의 프로젝트 브랜치를 내려받은 뒤, 저장소 최상위 폴더를 작업 폴더로 설정합니다. 현재 전처리 코드는 추가 패키지 없이 실행됩니다.
+현재 전처리 코드는 [PR #6의 `joeun/week1-os-time` 브랜치](https://github.com/jodkeun-dotcom/Biostatistics/tree/joeun/week1-os-time)에 있습니다. R을 설치하고 해당 브랜치를 내려받은 뒤, 저장소 최상위 폴더를 작업 폴더로 설정합니다. 현재 전처리 코드는 추가 패키지 없이 실행됩니다.
 
 ```r
 source("R/01_prepare_os_time.R")
@@ -71,7 +71,7 @@ summary(metabric$time_months)
 Rscript R/01_prepare_os_time.R
 ```
 
-[전처리 코드 상세 안내](R/README.md)를 참고하세요. 실행하면 중간 RDS, 검증 집계표, 행별 확인표가 생성됩니다.
+[전처리 코드 상세 안내](https://github.com/jodkeun-dotcom/Biostatistics/blob/joeun/week1-os-time/R/README.md)를 참고하세요. 실행하면 중간 RDS, 검증 집계표, 행별 확인표가 생성됩니다.
 
 ## 폴더 안내
 
