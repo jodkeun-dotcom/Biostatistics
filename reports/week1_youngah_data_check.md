@@ -14,7 +14,7 @@
 | 공식 배포 저장소 | https://github.com/cBioPortal/datahub/tree/master/public/brca_metabric |
 | 원 연구 | Curtis C, et al. (2012). *Nature* 486:346–352. https://pmc.ncbi.nlm.nih.gov/articles/PMC3440846/ |
 | 팀 원본 파일 | `data/raw/brca_metabric_clinical_data.tsv` |
-| 다운로드일 | ____(내려받은 사람이 기입) / 저장소 등록일 2026-11-10 |
+| 다운로드일 | 2026-11-10 (저장소 등록일과 같음) |
 | 크기 | 747,984 bytes |
 | SHA-256 | `bfa894af00c08907c19f1ab549c89d625981a31b4dd737a313e0a32caff237ee` (README 값과 일치) |
 | 구조 | 2,509행 × 39열, 1행 = 환자 1명 |
