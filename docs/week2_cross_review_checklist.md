@@ -47,7 +47,7 @@
 
 - [x] PR #8·#9·#11 코드를 조합한 로컬 작업 폴더에서 6단계 통합 실행 성공 확인. 영아의 Windows 조합 실행 검토도 기록돼 있다.
 - [x] 분석 PR #8·#9·#11과 줄바꿈 설정 PR #10의 실제 병합 상태 확인.
-- [x] **병합된 main에서 macOS·Windows 양쪽 통합 실행 확인.** 영아의 실제 Windows main 실행은 [이 리뷰](https://github.com/jodkeun-dotcom/Biostatistics/pull/12#issuecomment-6767238476), 세은의 독립적인 macOS 실행은 [이 리뷰](https://github.com/jodkeun-dotcom/Biostatistics/pull/12#pullrequestreview-5841709846)에서 확인했다. 해당 커밋의 R 코드·테스트 12개를 GitHub에서 가져온 별도 임시 폴더에서 원본의 Git blob SHA가 같은지 확인한 뒤 실행했다. 기존 작업 폴더의 혼합 버전에 의존하지 않았다.
+- [x] **병합된 main에서 macOS·Windows 양쪽 통합 실행 확인.** 영아의 실제 Windows main 실행은 [이 리뷰](https://github.com/jodkeun-dotcom/Biostatistics/pull/12#issuecomment-6767238476), 세은의 독립적인 macOS 실행은 [이 리뷰](https://github.com/jodkeun-dotcom/Biostatistics/pull/12#pullrequestreview-5841709846)에서 확인했다. 조은은 해당 커밋의 R 코드·테스트 12개를 GitHub에서 가져온 별도 임시 폴더에서 원본의 Git blob SHA가 같은지 확인한 뒤 실행했다. 기존 작업 폴더의 혼합 버전에 의존하지 않았다.
 - [x] `R/run_all.R`의 전처리·전처리 테스트 2개·KM·모수모형·Cox 6단계가 건너뜀 없이 성공.
 - [x] main의 `tests/test_week2_cox.R`, `tests/test_week2_km.R`도 각각 PASS.
 - [ ] **30~40분 공동 회의를 실제로 진행하고**, 다른 결과의 원인과 합의 내용을 회의록으로 남긴다. 개최 여부는 확인되지 않았다.
@@ -66,7 +66,7 @@
 - **비례위험 위반 신호:** 기본 보정 Cox의 `cox.zph` 림프절 p=0.00864, GLOBAL p=2.63e-29. 일정한 HR이라는 최종 해석을 보류하고 잔차 그림·사전 지정 60개월 전후 시간 효과를 확인한다.
 - **함수 형태·영향력:** 나이·종양 크기의 함수 형태와 dfbetas 등 상세 진단은 3주차에 확인한다.
 - **CSV 저장 자릿수 통일(3주차 통합 담당: 영아):** Cox·KM의 전체 정밀도 출력은 플랫폼·버전에 따라 마지막 자릿수 차이를 만든다. 공유용 CSV의 유효숫자·p값 과학적 표기와 비교 허용오차 규칙을 공동으로 정한다(예: `signif(x, 10)`은 검토 후보이며 아직 확정·적용하지 않음). 모형 적합과 계산용 객체의 정밀도는 유지하고, 작은 p값을 소수점 반올림으로 0으로 만들지 않는다. 이는 `.gitattributes`로 해결되는 줄바꿈 문제와 별개다.
-- **CSV LF 저장(필요 시 3주차 별도 변경):** 영아의 [실제 Windows 검증](https://github.com/jodkeun-dotcom/Biostatistics/pull/10#issuecomment-6767006903)에 따르면 파일 경로로 쓰는 `write.csv(..., eol="\\n")`만으로는 LF 출력이 보장되지 않는다. 구현 시 바이너리 모드 연결 `file(path, "wb")`로 쓰고 연결을 닫으며 실제 바이트·원본 보존·재실행 결과를 검증한다. 이번 문서 수정에서 생성 코드를 바꾸지는 않았다.
+- **CSV LF 저장(필요 시 3주차 별도 변경):** 영아의 [실제 Windows 검증](https://github.com/jodkeun-dotcom/Biostatistics/pull/10#issuecomment-6767006903)에 따르면 파일 경로로 쓰는 `write.csv(..., eol="\n")`만으로는 LF 출력이 보장되지 않는다. 구현 시 바이너리 모드 연결 `file(path, "wb")`로 쓰고 연결을 닫으며 실제 바이트·원본 보존·재실행 결과를 검증한다. 이번 문서 수정에서 생성 코드를 바꾸지는 않았다.
 - **후반 추정:** 림프절 10개 이상 집단은 120개월 위험집단 13명·180개월 2명으로 후반 추정의 불확실성을 명시한다.
 - **중복 의심·결측:** 임상 7개 열이 일치한 MB–MTS-T 18쌍·MB–MB 1쌍의 기록은 공통 표본에 포함되지 않았다. 동일 환자로 확정하거나 서로 값을 옮기지 않는다.
 - 근거: [PR #8 모형 해석 검토](https://github.com/jodkeun-dotcom/Biostatistics/pull/8#pullrequestreview-5841232326), [PR #9 Cox 결과](https://github.com/jodkeun-dotcom/Biostatistics/pull/9), [PR #5 중복 의심 정정 승인](https://github.com/jodkeun-dotcom/Biostatistics/pull/5#pullrequestreview-5841238372).
