@@ -1,0 +1,52 @@
+# =============================================================================
+# 전체 분석 순서 실행 (2주차 통합 담당: 세은)
+# - 저장소 최상위 폴더에서: Rscript R/run_all.R
+# - 각 단계를 새 R 프로세스(Rscript)로 실행한다. 앞 단계 객체에 의존하지 않고
+#   단계마다 공통 전처리(01~04)부터 다시 만들기 때문에, 순서가 바뀌거나
+#   이전 세션의 객체가 남아 있어도 결과가 달라지지 않는다.
+# - 새 분석 스크립트를 추가하면 아래 steps에 한 줄 추가한다.
+#   (2주차: 영아 KM·log-rank, 조은 Cox — 파일이 아직 없으면 "건너뜀"으로 표시)
+# =============================================================================
+
+steps <- list(
+  list(who = "조은",  what = "공통 전처리 01~04",        file = "R/04_prepare_common.R"),
+  list(who = "공동",  what = "1주차 전처리 테스트",       file = "tests/test_week1_preprocessing.R"),
+  list(who = "공동",  what = "공통 전처리 테스트",        file = "tests/test_common_preprocessing.R"),
+  list(who = "영아",  what = "기술통계·KM·log-rank",      file = "R/06_youngah_km_logrank.R"),
+  list(who = "세은",  what = "지수·와이블 모수모형",       file = "R/05_seeun_parametric_models.R"),
+  list(who = "조은",  what = "다변량 Cox·가설검정",        file = "R/05_joeun_cox.R")
+)
+# 분석 순서는 수업 흐름(KM → log-rank → 지수·와이블 → Cox)을 따른다.
+# 파일 번호는 작성 순서이므로 실행 순서와 다를 수 있다.
+
+if (!file.exists("data/raw/brca_metabric_clinical_data.tsv")) {
+  stop("저장소 최상위 폴더에서 실행하세요 (data/raw/ 원본을 찾지 못함).")
+}
+rscript <- file.path(R.home("bin"), "Rscript")
+log_dir <- file.path("results", "run_logs")
+dir.create(log_dir, recursive = TRUE, showWarnings = FALSE)
+
+status <- data.frame(step = seq_along(steps), who = NA_character_, what = NA_character_,
+                     file = NA_character_, result = NA_character_, seconds = NA_real_)
+for (i in seq_along(steps)) {
+  s <- steps[[i]]
+  status[i, c("who", "what", "file")] <- c(s$who, s$what, s$file)
+  if (!file.exists(s$file)) {
+    status$result[i] <- "건너뜀(파일 없음)"
+    cat(sprintf("[%d] %s — %s: 건너뜀 (%s 없음)\n", i, s$who, s$what, s$file))
+    next
+  }
+  cat(sprintf("[%d] %s — %s: %s 실행 중...\n", i, s$who, s$what, s$file))
+  log_file <- file.path(log_dir, paste0(sprintf("step%02d__", i), tools::file_path_sans_ext(basename(s$file)), ".log"))
+  t0 <- Sys.time()
+  code <- system2(rscript, s$file, stdout = log_file, stderr = log_file)
+  status$seconds[i] <- round(as.numeric(difftime(Sys.time(), t0, units = "secs")), 1)
+  status$result[i] <- if (identical(code, 0L)) "성공" else paste0("실패(종료 코드 ", code, ")")
+  if (!identical(code, 0L)) {
+    print(status[seq_len(i), ], row.names = FALSE)
+    stop("단계 ", i, " 실패: 로그 ", log_file, " 를 확인하세요.")
+  }
+}
+cat("\n== 실행 요약 ==\n")
+print(status, row.names = FALSE)
+cat("단계별 로그:", log_dir, "\n")
