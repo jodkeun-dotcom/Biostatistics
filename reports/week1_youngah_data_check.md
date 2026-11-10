@@ -19,7 +19,7 @@
 | SHA-256 | `bfa894af00c08907c19f1ab549c89d625981a31b4dd737a313e0a32caff237ee` (README 값과 일치) |
 | 파일 정보 기록 | `results/week1/youngah_table0_file_info.csv` (크기·SHA-256·ID 중복) |
 | 구조 | 2,509행 × 39열, 1행 = 환자 1명 |
-| Patient ID | 고유 2,509개, **중복 0건**. Sample ID도 2,509개 고유, `Number of Samples Per Patient`는 모두 1 |
+| Patient ID | 고유 2,509개, **ID 중복 0건**. Sample ID도 2,509개 고유, `Number of Samples Per Patient`는 모두 1. 다만 같은 환자가 `MB`·`MTS-T` 두 ID로 들어 있는 것으로 보이는 쌍이 18개 있다(4절 참고) |
 | 기타 | `Study ID`는 모두 `brca_metabric`, `Sex`는 모두 Female, `Sample Type`은 모두 Primary |
 
 2012년 원 논문의 분석 인원과 현재 배포 파일의 2,509명은 같지 않으므로 같은 숫자로 인용하지 않는다.
@@ -67,8 +67,9 @@
 ## 4. 결측 구조 메모
 
 - **생존정보 결측 528명 = `MTS-T` 524명 전원 + `MB-` 4명.** `MTS-T` 환자는 한 명도 생존정보가 없고, `MB-` 1,985명 중 생존정보가 없는 사람은 4명뿐이다(`youngah_table3b_idprefix_by_survival.csv`).
-- Cohort로 보면 Cohort 1 287명, Cohort 6~9 230명(전원), Cohort 결측 11명이고 Cohort 2~5에는 생존정보 결측이 없다. 그런데 **Cohort 1은 `MB-` 526명과 `MTS-T` 283명이 섞인 집단**이고, Cohort 1의 생존 결측 287명은 `MTS-T` 283명 + `MB-` 4명이다(`youngah_table3c_cohort_idprefix_survival.csv`). 즉 생존정보 결측은 Cohort 때문이 아니라 **`MTS-T` 하위집단 때문**이다.
+- Cohort로 보면 Cohort 1 287명, Cohort 6~9 230명(전원), Cohort 결측 11명이고 Cohort 2~5에는 생존정보 결측이 없다. 그런데 **Cohort 1은 `MB-` 526명과 `MTS-T` 283명이 섞인 집단**이고, Cohort 1의 생존 결측 287명은 `MTS-T` 283명 + `MB-` 4명이다(`youngah_table3c_cohort_idprefix_survival.csv`). 즉 Cohort별로 보이는 생존정보 결측은 **결측 528명 중 524명이 `MTS-T` 하위집단에 속한다**는 사실과 겹친다. 이는 관측된 분포이며, 실제로 기록이 빠진 원인을 이 표만으로 확정한 것은 아니다.
 - 이 구조로 설명되지 않는 결측은 **MB 4명(MB-0025, MB-0326, MB-0329, MB-0547, 모두 Cohort 1)뿐**이며, 개별 확인 목록(table5)에 넣었다.
+- **중복 의심 18쌍:** `MB` 환자와 `MTS-T` 환자 중 진단 나이(소수 둘째 자리까지)·종양 크기·등급·ER·NPI·무재발 기간(개월)·무재발 상태 7개 값이 모두 같은 쌍이 18개 있다(예: MB-7148과 MTS-T1134). 같은 기준으로 `MB` 환자끼리 비교하면 일치하는 쌍이 없어 같은 환자일 가능성이 높다. 따라서 원본 2,509행은 **ID 기준 2,509명이지만 사람 기준으로는 그보다 적을 수 있다.** 18쌍의 `MB` 쪽은 모두 양성 림프절 수가 결측이라 ④ 표본에 한 명도 없고, `MTS-T` 쪽은 생존정보가 없어 처음부터 분석 범위 밖이므로 **현재 분석 인원(1,815명)에는 영향이 없다**(`youngah_table6_possible_duplicates.csv`, 코드에서 ④ 미포함을 검사).
 - PR·HER2·치료·폐경 상태(529명 결측)도 거의 같은 사람에게서 비어 있다. 무작위 결측이라기보다 **임상 추적정보가 없는 하위 집단이 따로 들어 있는 구조**로 보인다.
 - 따라서 생존정보가 없는 사람은 결측 대체 대상이 아니라 **생존분석 범위 밖**으로 기록하는 것이 맞다. 분석 표본은 사실상 MB 환자·Cohort 1~5로 한정되므로, 최종 보고서에는 이 528명을 제외 사유·일반화 한계와 함께 적는다.
 
@@ -98,10 +99,11 @@
 
 1. 생존정보 결측 528명(대부분 `MTS-T`)은 분석 범위 밖으로 두고, 제외 흐름도의 첫 단계로 기록한다.
 2. OS 시간 0인 1명(MB-0284)은 값을 임의로 바꾸지 않고 **"관측 시간 > 0" 기준으로 분석에서 제외**하는 안을 제안한다. 2주차 지수·와이블 `survreg`는 시간이 0보다 커야 하고, 모든 모형에 같은 기준을 쓰면 설명이 쉽다. 이 환자는 **종양 크기와 등급이 모두 결측**이라 ④ 표본에는 원래 들어가지 않으므로 ④ 인원은 바뀌지 않는다. (조은 PR #6에 이 기준이 반영됨)
-3. 주 분석 표본은 ④ 1,815명(사망 1,041명)으로 KM부터 Cox까지 통일하고, ③ 기반 KM·log-rank는 민감도 분석으로 두는 안(세은 의견)을 지지한다. 조은 PR #6의 공통 전처리도 1,815명을 공통 표본으로 정했다. ③ 1,905명에서 시간 0인 1명을 빼면 PR #6의 기본 적격 1,904명과 같다.
+3. 주 분석 표본은 ④ 1,815명(사망 1,041명)으로 KM부터 Cox까지 통일한다. 분석계획(`docs/analysis_plan.md`, PR #7)에 이 기준이 확정됐다. 보조 KM·log-rank를 하면 시간 > 0을 적용한 기본 적격 **1,904명**을 쓴다(③ 1,905명에서 시간 0인 MB-0284를 뺀 값, PR #6과 같음). 시간 0을 포함한 1,905명과 혼동하지 않는다.
 4. 수용체 상태는 `ER Status`·`PR Status`·`HER2 Status` 열을 사용한다(IHC·SNP6 열은 쓰지 않음).
 5. `Cohort`는 숫자로 읽히므로 모형에 넣을 경우 반드시 factor로 바꾼다. 다만 ④ 표본에는 Cohort 1~5만 남는다.
 6. `Tumor Stage`(28.7% 결측)와 NPI는 림프절 정보를 포함하므로 기본 모형에 넣지 않는다.
+7. 중복 의심 18쌍에서 `MB` 쪽에 없는 양성 림프절 수가 `MTS-T` 쪽에는 있다(예: MTS-T1134는 19개). 이 값을 옮겨 ④에 포함할 수도 있지만, 추정으로 연결한 레코드이므로 **옮기지 않고 기록만 하는 안**을 제안한다. 분석 표본 정의를 바꾸는 결정이라 세 명이 함께 정한다.
 
 ## 7. 실행 방법
 
@@ -110,7 +112,7 @@
 source("R/01_youngah_data_quality.R", encoding = "UTF-8")
 ```
 
-실행하면 위 표의 수치가 콘솔에 나오고 `results/week1/`에 `youngah_*.csv` 10개가 저장된다.
+실행하면 위 표의 수치가 콘솔에 나오고 `results/week1/`에 `youngah_*.csv` 11개가 저장된다.
 
 | 파일 | 내용 |
 |---|---|
@@ -124,5 +126,6 @@ source("R/01_youngah_data_quality.R", encoding = "UTF-8")
 | `youngah_table3c_cohort_idprefix_survival.csv` | Cohort × ID 접두어별 생존정보 유무 |
 | `youngah_table4_outlier_checks.csv` | 이상값·일관성 점검 |
 | `youngah_table5_flagged_patients.csv` | 개별 확인 대상 환자와 사유 |
+| `youngah_table6_possible_duplicates.csv` | 같은 환자로 의심되는 MB–MTS-T 18쌍 |
 
 Windows에서 git이 줄바꿈을 CRLF로 바꿔 체크아웃하면 원본 SHA-256이 README 값과 달라진다. 이때는 `git config core.autocrlf false`로 설정한 뒤 원본 파일을 다시 체크아웃한다.

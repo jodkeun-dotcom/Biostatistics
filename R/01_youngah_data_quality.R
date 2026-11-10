@@ -4,6 +4,7 @@
 #   2) 주요 변수별 결측 수·비율, 범위(연속형) / 수준별 빈도(범주형)
 #   3) 전체 인원 → 생존정보 가용 → 림프절 가용 → 기본 보정변수 가용 인원
 #   4) 이상값·주의 기록 목록
+#   5) MB·MTS-T 두 ID로 같은 환자가 들어 있을 가능성(중복 의심 쌍) 기록
 # 원본은 읽기만 하고 수정하지 않는다. 결측 대체·제외는 이 코드에서 하지 않는다.
 # 실행: 저장소 최상위 폴더를 작업 폴더로 두고 source("R/01_youngah_data_quality.R")
 # 패키지: base R만 사용 (SHA-256은 운영체제 명령으로 계산, 실패 시 NA)
@@ -173,7 +174,10 @@ cross_df <- function(tab, row_name) {
   out
 }
 survival_label <- factor(ifelse(has_surv, "있음", "없음"), levels = c("있음", "없음"))
-id_prefix <- sub("-.*", "", metabric[["Patient ID"]])
+# 실제 ID 접두어 그대로 표기: "MB-0000" → "MB", "MTS-T0000" → "MTS-T"
+id_prefix <- ifelse(grepl("^MTS-T", metabric[["Patient ID"]]), "MTS-T",
+                    sub("-.*", "", metabric[["Patient ID"]]))
+stopifnot(all(id_prefix %in% c("MB", "MTS-T")))
 cohort_label <- ifelse(is.na(metabric$Cohort), "결측", as.character(metabric$Cohort))
 
 # 생존정보 결측과 Cohort의 관계
@@ -198,7 +202,7 @@ save_csv(cohort_prefix, "table3c_cohort_idprefix_survival")
 
 # 생존정보 결측 528명 = MTS-T 전원 + MB 4명(모두 Cohort 1)인지 확인
 mb_no_surv <- id_prefix == "MB" & !has_surv
-stopifnot(all(!has_surv[id_prefix == "MTS"]), sum(mb_no_surv) == 4L,
+stopifnot(all(!has_surv[id_prefix == "MTS-T"]), sum(mb_no_surv) == 4L,
           all(metabric$Cohort[mb_no_surv] %in% 1))
 
 # ---------------------------------------------------------------------
@@ -265,6 +269,41 @@ flag_list$확인_사유 <- apply(flag_mat[flag_rows, , drop = FALSE], 1,
                          function(k) paste(names(flag_rules)[k], collapse = "; "))
 print(flag_list, row.names = FALSE)
 save_csv(flag_list, "table5_flagged_patients")
+
+# ---------------------------------------------------------------------
+# 5. 중복 의심: 같은 환자가 MB와 MTS-T 두 ID로 들어 있는가
+#    Patient ID는 2,509개 모두 다르지만, 아래 7개 값이 모두 같은 MB–MTS-T 쌍은
+#    같은 환자일 가능성이 높다(같은 기준으로 MB끼리는 일치 쌍이 없다).
+#    추정 연결이므로 값을 옮기거나 합치지 않고 기록만 한다.
+# ---------------------------------------------------------------------
+dup_keys <- c("Age at Diagnosis", "Tumor Size", "Neoplasm Histologic Grade", "ER Status",
+              "Nottingham prognostic index", "Relapse Free Status (Months)",
+              "Relapse Free Status")
+dup_cols <- c("Patient ID", dup_keys, "Cohort", "Lymph nodes examined positive")
+mb_part  <- metabric[id_prefix == "MB"    & complete.cases(metabric[dup_keys]), dup_cols]
+mts_part <- metabric[id_prefix == "MTS-T" & complete.cases(metabric[dup_keys]), dup_cols]
+dup_pairs <- merge(mb_part, mts_part, by = dup_keys, suffixes = c(".mb", ".mts"))
+dup_tab <- data.frame(
+  MB_ID            = dup_pairs[["Patient ID.mb"]],
+  MTS_T_ID         = dup_pairs[["Patient ID.mts"]],
+  진단나이         = dup_pairs[["Age at Diagnosis"]],
+  종양크기         = dup_pairs[["Tumor Size"]],
+  등급             = dup_pairs[["Neoplasm Histologic Grade"]],
+  NPI              = dup_pairs[["Nottingham prognostic index"]],
+  무재발_개월      = dup_pairs[["Relapse Free Status (Months)"]],
+  MB_Cohort        = dup_pairs[["Cohort.mb"]],
+  MTS_T_Cohort     = dup_pairs[["Cohort.mts"]],
+  MB_양성림프절    = dup_pairs[["Lymph nodes examined positive.mb"]],
+  MTS_T_양성림프절 = dup_pairs[["Lymph nodes examined positive.mts"]],
+  MB_분석표본_포함 = dup_pairs[["Patient ID.mb"]] %in% metabric[["Patient ID"]][has_base],
+  check.names = FALSE
+)
+dup_tab <- dup_tab[order(dup_tab$MB_ID), , drop = FALSE]
+cat("\n== 중복 의심 MB–MTS-T 쌍:", nrow(dup_tab), "쌍 ==\n")
+print(dup_tab, row.names = FALSE)
+save_csv(dup_tab, "table6_possible_duplicates")
+# 현재 분석 표본(④)에 중복 의심 환자가 없는지 확인
+stopifnot(!any(dup_tab$MB_분석표본_포함))
 
 # 참고 분포(원값 확인용, 집단화는 조은 담당)
 print(table(`양성 림프절 수` = cut(ln, c(-Inf, 0, 3, 9, Inf),
