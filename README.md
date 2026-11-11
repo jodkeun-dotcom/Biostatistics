@@ -127,3 +127,7 @@ Rscript R/04_prepare_common.R
 ## 조은 2주차 Cox 분석
 
 [코드](R/05_joeun_cox.R)와 [결과·가설검정·해석](results/week2/joeun/README.md)을 추가했습니다. 저장소 최상위에서 `Rscript R/05_joeun_cox.R`로 공통 전처리와 Cox 모형을 실행합니다. 같은 1,815명으로 M1·M2·M3와 Cohort 층화를 비교했으며, 비례위험 가정 위반 신호가 있어 상세 진단·시간 효과 검토가 필요합니다. 검증은 `Rscript tests/test_week2_cox.R`를 실행합니다.
+
+## 2주차 교차 검토 기록
+
+[교차 검토·완료 기준 체크리스트](docs/week2_cross_review_checklist.md)에 세 방향 검토, 관련 PR 병합, main 통합 실행 6단계 성공을 기록했습니다. 공동 회의와 3주차 상세 진단은 남아 있습니다.
