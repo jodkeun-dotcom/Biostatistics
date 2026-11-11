@@ -1,0 +1,5 @@
+"model","formula"
+"M2_baseline","Surv(time_months, event) ~ node_group + age + size_mm + grade +      er + pr + her2"
+"constant_split","Surv(tstart, time_months, event) ~ x1 + x2 + x3 + x4 + x5 + x6 +      x7 + x8 + x9 + x10 + strata(period)"
+"node_60","Surv(tstart, time_months, event) ~ x1 + x2 + x3 + x4 + x5 + x6 +      x7 + x8 + x9 + x10 + dx1 + dx2 + dx3 + strata(period)"
+"all_60","Surv(tstart, time_months, event) ~ x1 + x2 + x3 + x4 + x5 + x6 +      x7 + x8 + x9 + x10 + dx1 + dx2 + dx3 + dx4 + dx5 + dx6 +      dx7 + dx8 + dx9 + dx10 + strata(period)"
