@@ -1,0 +1,8 @@
+"check","value"
+"patients",1815
+"deaths",1041
+"censored",774
+"split_rows",3176
+"cut_months",60
+"split_constant_matches_M2",1
+"all_time_matches_independent_periods",1
