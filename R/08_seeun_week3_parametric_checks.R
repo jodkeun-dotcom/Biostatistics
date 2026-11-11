@@ -74,11 +74,12 @@ profile <- data.frame(
   er = factor(top_parts[2], levels = levels(d$er)),
   pr = factor(top_parts[3], levels = levels(d$pr)),
   her2 = factor(top_parts[4], levels = levels(d$her2)))
-# 이 조건과 같은 범주(등급·수용체)를 가진 실제 환자 수: 조건이 현실적인지 확인
+# 가상 기준 프로필: 실제로 관측된 범주 조합 + 연속변수 중앙값 (실제 환자 기록 아님)
+# 같은 범주 조합(등급·수용체)을 가진 환자 수로 범주 조합이 실제로 관측되는지 확인
 match_n <- sapply(groups, function(g) sum(combo == top & d$node_group == g))
 profile_desc <- data.frame(
   item = c("나이(년)", "종양 크기(mm)", "등급", "ER", "PR", "HER2",
-           paste0("같은 범주 조합의 실제 환자 수: 림프절 ", groups)),
+           paste0("같은 범주 조합의 환자 수: 림프절 ", groups)),
   value = c(profile$age[1], profile$size_mm[1], top_parts, match_n))
 cat("\n== 2. 지정 환자 조건 ==\n"); print(profile_desc, row.names = FALSE)
 write_lf(profile_desc, "seeun_w3_patient_profile")
@@ -88,7 +89,8 @@ stopifnot(all(match_n > 0))
 g_max <- tapply(d$time_months, d$node_group, max)[groups]
 times <- c(60, 120)
 
-# 와이블 S(t)와 중앙생존기간: 계수의 다변량 정규 근사로 95% 구간(모수적 붓스트랩)
+# 와이블 S(t)와 중앙생존기간의 95% 구간: 추정 계수·log(scale)의 다변량 정규 근사에서
+# 뽑은 계수 시뮬레이션에 의한 모형 기반 구간 (원자료 재표본 붓스트랩이 아님)
 set.seed(20261111)
 B <- 4000
 theta <- c(coef(fit_weib), log(fit_weib$scale))
@@ -223,12 +225,17 @@ write_lf(wk2s[c("node_group", "month", "n_risk", "KM", "Weibull", "Weibull_minus
 # 4. 외부 자료 출처·분석 대상자 선정 과정 대조 (제출 파일 간 일치)
 # -----------------------------------------------------------------------------
 raw_path <- "data/raw/brca_metabric_clinical_data.tsv"
+# sha256sum(Linux·Rtools) → shasum(macOS) → certutil(Windows 기본 내장) 순서로 찾는다.
 sha_file <- tryCatch({
-  cmd <- if (nzchar(Sys.which("sha256sum"))) c("sha256sum", raw_path) else
-         if (nzchar(Sys.which("shasum"))) c("shasum", "-a", "256", raw_path) else NULL
-  if (is.null(cmd)) NA_character_ else
-    sub(" .*", "", system2(cmd[1], shQuote(cmd[-1]), stdout = TRUE)[1])
-}, error = function(e) NA_character_)
+  if (nzchar(Sys.which("sha256sum"))) {
+    sub(" .*", "", system2("sha256sum", shQuote(raw_path), stdout = TRUE)[1])
+  } else if (nzchar(Sys.which("shasum"))) {
+    sub(" .*", "", system2("shasum", c("-a", "256", shQuote(raw_path)), stdout = TRUE)[1])
+  } else if (.Platform$OS.type == "windows" && nzchar(Sys.which("certutil"))) {
+    x <- system2("certutil", c("-hashfile", shQuote(normalizePath(raw_path)), "SHA256"), stdout = TRUE)
+    tolower(gsub("[^0-9a-fA-F]", "", x[2]))   # 2번째 줄이 해시(공백 포함 가능)
+  } else NA_character_
+}, error = function(e) NA_character_, warning = function(w) NA_character_)
 readme <- readLines("data/README.md", encoding = "UTF-8")
 sha_readme <- regmatches(readme, regexpr("[0-9a-f]{64}", readme))
 raw <- read.delim(raw_path, check.names = FALSE, na.strings = c("", "NA"))

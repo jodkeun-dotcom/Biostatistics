@@ -20,6 +20,9 @@ steps <- list(
   # 3주차 (파일이 아직 main에 없으면 "건너뜀"으로 표시)
   list(who = "조은",  what = "PH 진단·60개월 시간 효과",   file = "R/07_joeun_cox_time_effects.R"),
   list(who = "공동",  what = "3주차 시간 효과 테스트",      file = "tests/test_week3_cox_time_effects.R"),
+  list(who = "조은",  what = "동일 표본 M2·M3 비교",        file = "R/08_joeun_compare_M2_M3.R"),
+  list(who = "영아",  what = "Cox M2 진단(PH·함수 형태·영향력)", file = "R/09_youngah_cox_diagnostics.R"),
+  list(who = "공동",  what = "3주차 진단 테스트",          file = "tests/test_week3_youngah_diagnostics.R"),
   list(who = "세은",  what = "모수모형 검증·환자 조건 생존 추정", file = "R/08_seeun_week3_parametric_checks.R")
 )
 # 분석 순서는 수업 흐름(KM → log-rank → 지수·와이블 → Cox)을 따른다.

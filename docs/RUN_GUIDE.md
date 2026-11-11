@@ -11,6 +11,7 @@
 | 원본 데이터 | `data/raw/brca_metabric_clinical_data.tsv` (저장소에 포함, 2,509행·39열) |
 | 출처 | cBioPortal METABRIC(`brca_metabric`) 임상 TSV. 출처·원 연구·이용 조건은 [`data/README.md`](../data/README.md) |
 | 로케일 | 한글 주석이 있어서 UTF-8 로케일에서 실행한다(Linux·macOS 기본값). Windows에서 R 4.1 이하는 `source(..., encoding = "UTF-8")` |
+| 폴더 위치 (Windows) | **`C:\work\Biostatistics`처럼 짧은 경로에 clone한다.** 저장소를 깊은 폴더에 두면 결과 파일의 전체 경로가 Windows 경로 길이 제한(260자)을 넘어 저장이 실패할 수 있다(영아 님 실제 확인) |
 
 ## 2. 전체 실행 (권장)
 
@@ -18,6 +19,12 @@
 
 ```sh
 Rscript R/run_all.R
+```
+
+Windows에서 `Rscript`가 PATH에 없으면 전체 경로로 실행한다.
+
+```bat
+"C:\Program Files\R\R-4.x.x\bin\Rscript.exe" R/run_all.R
 ```
 
 `R/run_all.R`은 아래 단계를 새 R 프로세스로 하나씩 실행한다. 단계마다 공통 전처리부터 다시 만들기 때문에, 이전 세션의 객체에 의존하지 않는다. 실패하면 그 단계에서 멈추고 로그 위치를 알려 준다(`results/run_logs/`, Git 제외).
@@ -32,7 +39,10 @@ Rscript R/run_all.R
 | 7·8 | 공동 | 2주차 KM·Cox 테스트 | `tests/test_week2_km.R`, `tests/test_week2_cox.R` | PASS 출력 |
 | 9 | 조은 | PH 진단·60개월 시간 효과 | `R/07_joeun_cox_time_effects.R` | `results/week3/joeun/` |
 | 10 | 공동 | 3주차 시간 효과 테스트 | `tests/test_week3_cox_time_effects.R` | PASS 출력 |
-| 11 | 세은 | 모수모형 검증·환자 조건 생존 추정 | `R/08_seeun_week3_parametric_checks.R` | `results/week3/seeun/` |
+| 11 | 조은 | 동일 표본 M2·M3 비교 | `R/08_joeun_compare_M2_M3.R` | `results/week3/joeun_model_comparison/` |
+| 12 | 영아 | Cox M2 진단(PH·함수 형태·영향력) | `R/09_youngah_cox_diagnostics.R` | `results/week3/youngah/` |
+| 13 | 공동 | 3주차 진단 테스트 | `tests/test_week3_youngah_diagnostics.R` | PASS 출력 |
+| 14 | 세은 | 모수모형 검증·환자 조건 생존 추정 | `R/08_seeun_week3_parametric_checks.R` | `results/week3/seeun/` |
 
 - 실행 순서는 수업 흐름(KM → log-rank → 지수·와이블 → Cox → 진단)을 따른다. 파일 번호는 작성 순서라 실행 순서와 다를 수 있다.
 - 아직 `main`에 병합되지 않은 파일은 "건너뜀(파일 없음)"으로 표시된다. 새 분석을 추가하면 `R/run_all.R`의 `steps`에 한 줄을 추가한다.
@@ -51,7 +61,7 @@ Rscript R/run_all.R
 | `sessionInfo.txt` | 실행 환경 기록 | 아니다 |
 | PNG 그림 | 그래픽 장치에 따른 바이트 차이 | 아니다 |
 | CSV 숫자의 마지막 자릿수(상대 오차 약 10⁻¹¹ 이하) | 플랫폼·패키지 버전에 따른 부동소수점 차이 | 아니다(반올림 값·해석 동일) |
-| Windows에서 CSV 줄바꿈 | `write.csv`의 CRLF 저장. `git add --renormalize .` 후 사라지면 줄바꿈 차이다 | 아니다 |
+| Windows에서 CSV 줄바꿈 | 1·2주차 스크립트의 `write.csv`가 CRLF로 저장한다. 3주차 스크립트(07·08·09)는 `file(path, "wb")`로 LF 저장이라 해당하지 않는다. `git add --renormalize .` 후 사라지면 줄바꿈 차이다 | 아니다 |
 | 그 밖의 숫자 차이 | 코드·데이터 변경 | **확인 필요** |
 
 ## 4. 분석 대상자
