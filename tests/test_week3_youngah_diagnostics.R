@@ -45,7 +45,18 @@ stopifnot(isTRUE(all.equal(coef(alt$m2), coef(r$m2), tolerance = 1e-8)),
           isTRUE(all.equal(alt$ph$p_value, r$ph$p_value, tolerance = 1e-6)),
           identical(alt$top$patient_id, r$top$patient_id))
 
-# 5. 결과 CSV는 LF로 저장
+# 5. 함수 형태 민감도: 나이 2차 모형의 PH 검정은 나이 전체 2-df 공동 검정이고,
+#    poly(raw) 항은 age + I(age^2)와 같은 모형이어야 한다(조은 PR #16 리뷰).
+fs <- r$form_sens
+stopifnot(all(fs$PH_df_age[fs$model %in% c("M2", "log_size")] == 1),
+          all(fs$PH_df_age[fs$model %in% c("age_quadratic", "age_quadratic_log_size")] == 2))
+m_poly <- fit_cox(update(M2_FORM, as.formula(paste(". ~ . - age +", AGE_Q))), d)
+m_sq   <- fit_cox(update(M2_FORM, . ~ . + I(age^2)), d)
+stopifnot(isTRUE(all.equal(m_poly$loglik, m_sq$loglik, tolerance = 1e-10)),
+          isTRUE(all.equal(unname(coef(m_poly)[NODE_TRM]), unname(coef(m_sq)[NODE_TRM]),
+                           tolerance = 1e-8)))
+
+# 6. 결과 CSV는 LF로 저장
 for (f in list.files("results/week3/youngah", pattern = "\\.csv$", full.names = TRUE)) {
   bytes <- readBin(f, "raw", file.info(f)$size)
   stopifnot(!any(bytes == as.raw(13)))

@@ -120,21 +120,28 @@ form_checks <- function(d, m2) {
 
 # 함수 형태 후보를 바꿔도 림프절 HR이 유지되는지 보는 탐색적 민감도(모형 채택 아님).
 # 후보는 그림 모양에 맞춘 단순한 형태로만 두고(나이 2차항, 크기 로그), 스플라인은 쓰지 않는다.
+# 나이 2차항은 poly(age, 2, raw = TRUE) 한 항으로 넣는다. age + I(age^2)와 같은 모형(같은 계수·
+# 부분우도)이지만, cox.zph(terms = TRUE)가 나이 전체를 2-df 공동 검정으로 진단한다(조은 PR #16 리뷰).
+AGE_Q <- "poly(age, 2, raw = TRUE)"
 form_sensitivity <- function(d) {
   forms <- list(
     M2 = M2_FORM,
-    age_quadratic = update(M2_FORM, . ~ . + I(age^2)),
+    age_quadratic = update(M2_FORM, as.formula(paste(". ~ . - age +", AGE_Q))),
     log_size = update(M2_FORM, . ~ . - size_mm + log(size_mm)),
-    age_quadratic_log_size = update(M2_FORM, . ~ . + I(age^2) - size_mm + log(size_mm)))
+    age_quadratic_log_size = update(M2_FORM, as.formula(
+      paste(". ~ . - age +", AGE_Q, "- size_mm + log(size_mm)"))))
   do.call(rbind, lapply(names(forms), function(n) {
     m <- fit_cox(forms[[n]], d)
     ci <- exp(confint(m)[NODE_TRM, , drop = FALSE])
     z <- cox.zph(m, transform = "km", terms = TRUE)$table
+    age_row <- grep("age", rownames(z))
+    stopifnot(length(age_row) == 1L)      # 나이는 한 항(선형 1-df 또는 2차 2-df)으로만 진단한다
     data.frame(model = n, term = NODE_TRM, n = m$n, events = m$nevent,
                HR = unname(exp(coef(m)[NODE_TRM])), lower95 = unname(ci[, 1]),
                upper95 = unname(ci[, 2]), AIC = AIC(m),
                PH_p_node_group = z["node_group", "p"],
-               PH_p_age = z[grep("age", rownames(z))[1], "p"],
+               PH_age_term = rownames(z)[age_row], PH_df_age = z[age_row, "df"],
+               PH_p_age = z[age_row, "p"],
                PH_p_global = z["GLOBAL", "p"], row.names = NULL)
   }))
 }
