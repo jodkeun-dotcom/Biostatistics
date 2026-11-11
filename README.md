@@ -131,3 +131,7 @@ Rscript R/04_prepare_common.R
 ## 2주차 교차 검토 기록
 
 [교차 검토·완료 기준 체크리스트](docs/week2_cross_review_checklist.md)에 세 방향 검토, 관련 PR 병합, main 통합 실행 6단계 성공을 기록했습니다. 공동 회의와 3주차 상세 진단은 남아 있습니다.
+
+## 영아 3주차: 기본 보정 Cox(M2) 진단
+
+[코드](R/09_youngah_cox_diagnostics.R)와 [진단 요약·그림](results/week3/youngah/README.md)을 추가했습니다. 같은 1,815명으로 비례위험(`cox.zph`·scaled Schoenfeld), 나이·종양 크기의 함수 형태(Martingale 잔차), 영향력(dfbetas·한 명 제외 재적합)을 점검했습니다. 림프절 HR은 함수 형태·영향력 관측치에 견고했고, 비례위험 위반 신호는 남아 있습니다. 모형은 바꾸지 않았으며 수정 여부는 팀이 정합니다. 실행은 `Rscript R/09_youngah_cox_diagnostics.R`, 검증은 `Rscript tests/test_week3_youngah_diagnostics.R`입니다.
