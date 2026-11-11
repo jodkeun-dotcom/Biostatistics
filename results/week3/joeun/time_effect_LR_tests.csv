@@ -1,0 +1,5 @@
+"test","LR","df","p_value"
+"node_time_change_3df",18.1807776372552,3,0.000403656056272908
+"covariate_time_change_given_node_7df",148.693368346374,7,7.63613347750694e-29
+"node_association_any_period_6df",97.612566972779,6,7.89611950796983e-19
+"node_time_change_adjusted_covariate_time_3df",14.03080562387,3,0.0028635195090049

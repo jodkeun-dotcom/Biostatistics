@@ -131,3 +131,8 @@ Rscript R/04_prepare_common.R
 ## 2주차 교차 검토 기록
 
 [교차 검토·완료 기준 체크리스트](docs/week2_cross_review_checklist.md)에 세 방향 검토, 관련 PR 병합, main 통합 실행 6단계 성공을 기록했습니다. 공동 회의와 3주차 상세 진단은 남아 있습니다.
+
+
+## 조은 3주차: 비례위험 확인·60개월 시간 효과
+
+[코드](R/07_joeun_cox_time_effects.R)와 [진단·구간별 HR·한계](results/week3/joeun/README.md)를 추가했습니다. 저장소 최상위에서 `Rscript R/07_joeun_cox_time_effects.R`, `Rscript tests/test_week3_cox_time_effects.R`를 별도로 실행합니다. 기존 M2와 사전 지정 60개월 시간 효과를 비교하고, 보정변수의 시간 변화까지 허용한 탐색적 민감도를 구분했습니다. 구간별 진단에도 위반 신호가 남아 최종 모형 확정·영아의 전체 진단 완료로 표시하지 않습니다.
