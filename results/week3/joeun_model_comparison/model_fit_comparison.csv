@@ -1,0 +1,3 @@
+"model","patients","deaths","censored","parameters","log_partial_likelihood","partial_likelihood_AIC"
+"M2",1815,1041,774,10,-6878.5450331973,13777.0900663946
+"M3",1815,1041,774,12,-6875.51192790171,13775.0238558034
