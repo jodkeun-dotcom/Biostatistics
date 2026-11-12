@@ -1,0 +1,6 @@
+"base_model","test_type","test","LR","df","p_value"
+"constant_split","node_ER_interaction","constant_split_ER_interaction_3df",12.4627850394827,3,0.00595486577626113
+"node_60","node_ER_interaction","node_60_ER_interaction_3df",12.5054417532938,3,0.00583786401650324
+"node_er_60","node_ER_interaction","node_er_60_ER_interaction_3df",1.78332946756564,3,0.618569332385064
+"all_60","node_ER_interaction","all_60_ER_interaction_3df",2.17963578765375,3,0.535970616395337
+"node_er_60","ER_time_change","ER_time_change_given_node_1df",110.969363037604,1,6.0092232838929e-26

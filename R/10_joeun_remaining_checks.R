@@ -21,6 +21,79 @@ cox_gvif <- function(fit, label) {
   }))
 }
 
+# 리뷰 후 추가한 탐색적 민감도: 기존 PR #13의 60개월 경계만 사용한다.
+# 동일 환자의 관측구간을 분할하며, 새 환자/독립 사건으로 세지 않는다.
+er_time_sensitivity <- function(d, fit, lr_compare) {
+  keep <- c("patient_id", "time_months", "event", "node_group", "age", "size_mm",
+            "grade", "er", "pr", "her2")
+  s <- survSplit(Surv(time_months, event) ~ ., data = d[keep], cut = 60,
+                 start = "tstart", end = "time_months", episode = "period")
+  stopifnot(identical(sort(unique(s$patient_id)), sort(d$patient_id)),
+            sum(s$event) == sum(d$event), all(s$tstart < s$time_months))
+  for (v in c("node_group", "grade", "er", "pr", "her2"))
+    contrasts(s[[v]]) <- contr.treatment(levels(s[[v]]), base = 1)
+  X <- model.matrix(~ node_group + age + size_mm + grade + er + pr + her2, s)[, -1, drop = FALSE]
+  late_names <- paste0("late", seq_len(ncol(X)))
+  for (j in seq_len(ncol(X))) s[[late_names[j]]] <- X[, j] * (s$period == 2)
+  stopifnot(ncol(X) == 10L, identical(colnames(X)[1:3],
+            c("node_group1-3", "node_group4-9", "node_group10+")))
+  er_j <- match("erPositive", colnames(X)); stopifnot(!is.na(er_j))
+  extra <- list(constant_split = character(), node_60 = late_names[1:3],
+                node_er_60 = late_names[c(1:3, er_j)], all_60 = late_names)
+  make_form <- function(add, interaction = FALSE) reformulate(
+    c("node_group", "age", "size_mm", "grade", "er", "pr", "her2", add,
+      if (interaction) "node_group:er", "strata(period)"),
+    "Surv(tstart, time_months, event)")
+  bases <- lapply(extra, function(add) fit(make_form(add), s))
+  ints <- lapply(extra, function(add) fit(make_form(add, TRUE), s))
+  for (m in c(bases, ints)) stopifnot(m$nevent == 1041L,
+    all(is.finite(coef(m))), all(is.finite(vcov(m))), qr(m$x)$rank == ncol(m$x))
+  tests <- do.call(rbind, lapply(names(extra), function(n) {
+    z <- lr_compare(bases[[n]], ints[[n]], paste0(n, "_ER_interaction_3df"), 3L)
+    data.frame(base_model = n, test_type = "node_ER_interaction", z)
+  }))
+  er_test <- lr_compare(bases$node_60, bases$node_er_60, "ER_time_change_given_node_1df", 1L)
+  tests <- rbind(tests, data.frame(base_model = "node_er_60", test_type = "ER_time_change", er_test))
+  # 기본 node_er_60 모형의 ER HR: 각 구간에서 양성 대 음성. 상호작용 모형의 HR과 구분한다.
+  hr_contrast <- function(m, a) {
+    est <- sum(a * coef(m)); se <- sqrt(drop(t(a) %*% vcov(m) %*% a))
+    c(log_HR = est, se = se, HR = exp(est), lower95 = exp(est-qnorm(.975)*se),
+      upper95 = exp(est+qnorm(.975)*se))
+  }
+  er_hr <- do.call(rbind, lapply(1:2, function(k) {
+    m <- bases$node_er_60; a <- setNames(rep(0, length(coef(m))), names(coef(m)))
+    a["erPositive"] <- 1
+    if (k == 2) a[late_names[er_j]] <- 1
+    data.frame(model = "node_er_60_without_interaction", interval = c("(0,60]", "(60,max]")[k],
+               comparison = "ER Positive vs Negative", as.list(hr_contrast(m, a)))
+  }))
+  node_hr <- do.call(rbind, lapply(1:2, function(k) do.call(rbind, lapply(levels(d$er), function(e)
+    do.call(rbind, lapply(1:3, function(j) {
+      m <- ints$node_er_60; a <- setNames(rep(0, length(coef(m))), names(coef(m)))
+      nm <- colnames(X)[j]; a[nm] <- 1
+      if (k == 2) a[late_names[j]] <- 1
+      if (e == "Positive") a[paste0(nm, ":erPositive")] <- 1
+      data.frame(model = "node_er_60_with_interaction", interval = c("(0,60]", "(60,max]")[k],
+                 er = e, group = levels(d$node_group)[j+1], reference = "0", as.list(hr_contrast(m, a)))
+    }))))))
+  counts <- do.call(rbind, lapply(1:2, function(k) do.call(rbind, lapply(levels(d$er), function(e)
+    do.call(rbind, lapply(levels(d$node_group), function(g) {
+      z <- s[s$period == k & s$er == e & s$node_group == g, ]
+      data.frame(interval = c("(0,60]", "(60,max]")[k], er = e, group = g,
+                 patients_contributing = length(unique(z$patient_id)), deaths = sum(z$event),
+                 person_months = sum(z$time_months-z$tstart))
+    }))))))
+  specs <- do.call(rbind, lapply(names(extra), function(n) do.call(rbind, lapply(c(FALSE, TRUE), function(i) {
+    m <- if (i) ints[[n]] else bases[[n]]
+    data.frame(base_model = n, interaction = i, patients = length(unique(s$patient_id)),
+               split_rows = nrow(s), events = m$nevent, cut_months = 60,
+               formula = paste(deparse(formula(m)), collapse = " "),
+               partial_loglik = tail(m$loglik, 1), coefficients = length(coef(m)))
+  }))))
+  list(bases = bases, interactions = ints, split_data = s, tests = tests, er_hr = er_hr,
+       node_hr = node_hr, counts = counts, specs = specs)
+}
+
 run_joeun_remaining <- function(data, reference, output_dir = ".") {
   out <- file.path(output_dir, "results", "week3", "joeun_extra")
   dir.create(out, recursive = TRUE, showWarnings = FALSE)
@@ -44,7 +117,9 @@ run_joeun_remaining <- function(data, reference, output_dir = ".") {
   rownames(d) <- d$patient_id
   m2 <- reference$fits$M2
   m3 <- reference$fits$M3
-  stopifnot(identical(rownames(m2$model), d$patient_id),
+  same_ids <- identical(rownames(m2$model), d$patient_id) &&
+    identical(rownames(m3$model), d$patient_id)
+  stopifnot(same_ids, identical(rownames(m2$model), d$patient_id),
             identical(rownames(m3$model), d$patient_id),
             identical(unname(m2$y[, "time"]), d$time_months),
             identical(unname(m2$y[, "status"]), as.numeric(d$event)))
@@ -125,6 +200,10 @@ run_joeun_remaining <- function(data, reference, output_dir = ".") {
   node_tests <- rbind(lr_compare(no_nodes, m2, "M2_node_joint_3df", 3L),
                        lr_compare(no_nodes, mi, "interaction_model_all_node_terms_6df", 6L))
 
+  time_sens <- er_time_sensitivity(d, fit, lr_compare)
+  stopifnot(abs(tail(time_sens$bases$constant_split$loglik, 1)-tail(m2$loglik, 1)) < 1e-7,
+    abs(time_sens$tests$LR[1]-int_test$LR) < 1e-7)
+
   # ER별 림프절 HR: model.matrix의 예측 차이로 주효과+상호작용을 함께 반영한다.
   prediction_matrix <- function(model, nd) {
     # 복사된 factor의 기존 contrasts 속성을 제거하고 적합 모형의 수준·코딩을 명시한다.
@@ -154,12 +233,15 @@ run_joeun_remaining <- function(data, reference, output_dir = ".") {
   mr <- fit(form_int, dr)
   stopifnot(abs(tail(mr$loglik, 1)-tail(mi$loglik, 1)) < 1e-7)
   # contrast_row가 모형별 factor levels를 명시할 수 있게 기준군 변경 검산은 직접 만든다.
+  reference_errors <- numeric()
   for (e in levels(dr$er)) for (g in levels(dr$node_group)[-1]) {
     nd <- dr[rep(1, 2), ]; nd$node_group <- factor(c("0", g), levels = levels(dr$node_group))
     nd$er <- factor(rep(e, 2), levels = levels(dr$er))
     X <- prediction_matrix(mr, nd)
     a <- X[2, names(coef(mr))]-X[1, names(coef(mr))]
     row <- er_hr[er_hr$er == e & er_hr$group == g, ]
+    reference_errors <- c(reference_errors, abs(sum(a*coef(mr))-row$log_HR),
+      abs(sqrt(drop(t(a)%*%vcov(mr)%*%a))-row$se))
     stopifnot(abs(sum(a*coef(mr))-row$log_HR) < 1e-7,
               abs(sqrt(drop(t(a)%*%vcov(mr)%*%a))-row$se) < 1e-7)
   }
@@ -175,6 +257,11 @@ run_joeun_remaining <- function(data, reference, output_dir = ".") {
     }))
   }))
   all_tests$model <- rep(c("M2", "M3", "M_ER"), each = 3); rownames(all_tests) <- NULL
+  write_table(time_sens$tests, "er_time_sensitivity_LR")
+  write_table(time_sens$er_hr, "er_hr_by_interval")
+  write_table(time_sens$node_hr, "er_node_hr_by_interval")
+  write_table(time_sens$counts, "er_interval_counts")
+  write_table(time_sens$specs, "er_time_model_specs")
   write_table(gvif, "gvif")
   write_table(design, "design_rank")
   write_table(pairs, "design_correlations")
@@ -189,14 +276,17 @@ run_joeun_remaining <- function(data, reference, output_dir = ".") {
                          role = "preplanned exploratory interaction; no chemo/cohort added"), "interaction_model")
   checks <- data.frame(check = c("patients", "deaths", "censored", "same_ids", "age50_mismatch",
                                  "M2_full_rank", "M3_full_rank", "interaction_full_rank", "ER_reference_invariance"),
-                       value = c(nrow(d), sum(d$event), sum(d$event == 0), 1, menopause_mismatch,
-                                 1, 1, qr(mi$x)$rank == ncol(mi$x), 1))
+                       value = c(nrow(d), sum(d$event), sum(d$event == 0), same_ids, menopause_mismatch,
+                                 design$centered_rank[design$model == "M2"] == design$columns[design$model == "M2"],
+                                 design$centered_rank[design$model == "M3"] == design$columns[design$model == "M3"],
+                                 qr(mi$x)$rank == ncol(mi$x), all(reference_errors < 1e-7)))
   stopifnot(all(checks$value[c(4, 6:9)] == 1))
   write_table(checks, "checks")
   capture.output(sessionInfo(), file = file.path(out, "sessionInfo.txt"))
   invisible(list(data = d, interaction = mi, gvif = gvif, design = design, pairs = pairs,
                  cells = cells, int_test = int_test, er_hr = er_hr, ph = ph,
-                 redundancy = redundancy, overall = all_tests, node_tests = node_tests))
+                 redundancy = redundancy, overall = all_tests, node_tests = node_tests,
+                 time_sensitivity = time_sens, checks = checks))
 }
 
 joeun_remaining <- run_joeun_remaining(analysis_common, joeun_cox)
