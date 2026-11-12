@@ -1,0 +1,3 @@
+"test_type","model","variable","n","events","reduced_loglik","full_loglik","LR","df","p_value"
+"conditional_term_LR","M2","node_group",1815,1041,-6920.87304988889,-6878.5450331973,84.656033383173,3,3.07600540515665e-18
+"conditional_term_LR","M3","node_group",1815,1041,-6907.15886609984,-6875.51192790171,63.2938763962484,3,1.1620803575359e-13
