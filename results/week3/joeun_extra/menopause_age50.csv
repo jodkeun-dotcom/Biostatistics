@@ -1,0 +1,5 @@
+"age_band","inferred_menopause","Freq"
+"<50","Pre",398
+">=50","Pre",0
+"<50","Post",0
+">=50","Post",1417

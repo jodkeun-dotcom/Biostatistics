@@ -1,0 +1,9 @@
+"er","node_group","patients","deaths","censored"
+"Negative","0",190,91,99
+"Negative","1-3",148,77,71
+"Negative","4-9",52,38,14
+"Negative","10+",41,36,5
+"Positive","0",747,390,357
+"Positive","1-3",435,263,172
+"Positive","4-9",143,98,45
+"Positive","10+",59,48,11

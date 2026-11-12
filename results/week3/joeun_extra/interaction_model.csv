@@ -1,0 +1,2 @@
+"model","formula","role"
+"M_ER","Surv(time_months, event) ~ node_group + age + size_mm + grade +      er + pr + her2 + node_group:er","preplanned exploratory interaction; no chemo/cohort added"
