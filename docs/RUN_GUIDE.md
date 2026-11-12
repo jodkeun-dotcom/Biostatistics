@@ -54,6 +54,7 @@ Windows에서 `Rscript`가 PATH에 없으면 전체 경로로 실행한다.
 2. 원본이 바뀌지 않았는지 SHA-256을 확인한다. 값은 `bfa894af00c08907c19f1ab549c89d625981a31b4dd737a313e0a32caff237ee`이어야 한다.
    - macOS·Linux: `shasum -a 256 data/raw/brca_metabric_clinical_data.tsv`
    - Windows: `certutil -hashfile data\raw\brca_metabric_clinical_data.tsv SHA256`
+   - `R/08_seeun_week3_parametric_checks.R`도 이 값을 자동으로 대조한다(`results/week3/seeun/seeun_w3_source_check.csv`, 사용한 도구는 `detail` 열). `sha256sum`·`shasum`으로 계산한 값이 다르면 원본이 바뀌었을 수 있어서 **실행을 멈춘다.** Windows에서 `certutil`로 계산한 값이 다르면 출력 형식 문제일 수도 있어서 **멈추지 않고 경고만 남긴다.** 이때는 위 명령으로 직접 확인한다.
 3. `git status`에서 결과 파일이 "수정됨"으로 보이면 `git diff`로 원인을 구분한다.
 
 | 보이는 차이 | 원인 | 계산 문제인가 |

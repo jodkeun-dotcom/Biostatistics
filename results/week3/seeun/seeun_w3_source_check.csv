@@ -1,9 +1,9 @@
-"check","result"
-"원본 SHA-256 = data/README",TRUE
-"원본 행 수",TRUE
-"원본 열 수",TRUE
-"고유 Patient ID",TRUE
-"출처 링크(cBioPortal brca_metabric) 기재",TRUE
-"원 연구(Curtis 2012) 기재",TRUE
-"최종 분석 인원 = 분석계획서",TRUE
-"최종 사망 수 = 분석계획서",TRUE
+"check","result","detail"
+"원본 SHA-256 = data/README","TRUE","계산 도구: sha256sum"
+"원본 행 수","TRUE",""
+"원본 열 수","TRUE",""
+"고유 Patient ID","TRUE",""
+"출처 링크(cBioPortal brca_metabric) 기재","TRUE",""
+"원 연구(Curtis 2012) 기재","TRUE",""
+"최종 분석 인원 = 분석계획서","TRUE",""
+"최종 사망 수 = 분석계획서","TRUE",""

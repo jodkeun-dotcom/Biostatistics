@@ -226,14 +226,22 @@ write_lf(wk2s[c("node_group", "month", "n_risk", "KM", "Weibull", "Weibull_minus
 # -----------------------------------------------------------------------------
 raw_path <- "data/raw/brca_metabric_clinical_data.tsv"
 # sha256sum(Linux·Rtools) → shasum(macOS) → certutil(Windows 기본 내장) 순서로 찾는다.
+# 어떤 도구로 계산했는지 sha_tool에 남긴다. certutil은 실제 Windows 출력 형식을
+# 팀에서 아직 확인하지 않았으므로, 그 결과가 다르면 멈추지 않고 경고만 남긴다(아래).
+sha_tool <- NA_character_
 sha_file <- tryCatch({
   if (nzchar(Sys.which("sha256sum"))) {
+    sha_tool <- "sha256sum"
     sub(" .*", "", system2("sha256sum", shQuote(raw_path), stdout = TRUE)[1])
   } else if (nzchar(Sys.which("shasum"))) {
+    sha_tool <- "shasum"
     sub(" .*", "", system2("shasum", c("-a", "256", shQuote(raw_path)), stdout = TRUE)[1])
   } else if (.Platform$OS.type == "windows" && nzchar(Sys.which("certutil"))) {
+    sha_tool <- "certutil"
     x <- system2("certutil", c("-hashfile", shQuote(normalizePath(raw_path)), "SHA256"), stdout = TRUE)
-    tolower(gsub("[^0-9a-fA-F]", "", x[2]))   # 2번째 줄이 해시(공백 포함 가능)
+    h <- tolower(gsub("[^0-9a-fA-F]", "", x))   # 줄마다 16진수만 남긴다
+    h <- h[nchar(h) == 64]                         # 64자리인 줄이 해시
+    if (length(h)) h[1] else NA_character_
   } else NA_character_
 }, error = function(e) NA_character_, warning = function(w) NA_character_)
 readme <- readLines("data/README.md", encoding = "UTF-8")
@@ -264,17 +272,33 @@ flow <- do.call(rbind, lapply(stage_pairs, function(s) {
 flow$note <- ifelse(flow$stage == "림프절 유효",
                     sprintf("영아 ③ %d명은 시간 > 0 적용 전 기준(0개월 MB-0284 포함) → 차이 1명", yq[4, 2]), "")
 stopifnot(all(flow$match), yq[4, 2] - avail$n[avail$stage == "basic_time_event_nodes"] == 1L)
+# SHA 판정
+# - 계산 못 함 → "확인 불가"로 기록하고 계속
+# - sha256sum·shasum 결과가 다름 → 원본 변경 가능성이므로 멈춘다(stopifnot)
+# - certutil 결과가 다름 → 출력 읽기 문제일 수도 있으므로 멈추지 않고 경고,
+#   사용자가 docs/RUN_GUIDE.md의 certutil 명령으로 직접 확인한다
+sha_ok <- !is.na(sha_file) && identical(sha_file, sha_readme[1])
+sha_result <- if (is.na(sha_file)) "계산 도구 없음(확인 불가)" else if (sha_ok) "TRUE" else
+  if (identical(sha_tool, "certutil")) "certutil 결과 불일치(경고, 수동 확인 필요)" else "FALSE"
+if (sha_result == "certutil 결과 불일치(경고, 수동 확인 필요)") {
+  warning("certutil로 계산한 원본 SHA-256이 data/README.md 값과 다릅니다. ",
+          "출력 형식 차이일 수 있으니 docs/RUN_GUIDE.md의 certutil 명령으로 직접 확인하세요.",
+          call. = FALSE)
+}
 source_check <- data.frame(
   check = c("원본 SHA-256 = data/README", "원본 행 수", "원본 열 수", "고유 Patient ID",
             "출처 링크(cBioPortal brca_metabric) 기재", "원 연구(Curtis 2012) 기재",
             "최종 분석 인원 = 분석계획서", "최종 사망 수 = 분석계획서"),
-  result = c(if (is.na(sha_file)) "계산 도구 없음(확인 불가)" else identical(sha_file, sha_readme[1]),
+  result = c(sha_result,
              nrow(raw) == 2509L, ncol(raw) == 39L, length(unique(raw[["Patient ID"]])) == 2509L,
              any(grepl("cbioportal.org/study/summary\\?id=brca_metabric", readme)),
              any(grepl("Curtis", readme)),
              nrow(d) == plan_row("치료 변수까지 완전")[1], sum(d$event) == plan_row("치료 변수까지 완전")[2]))
 cat("\n== 4. 출처·대상자 선정 대조 ==\n"); print(source_check, row.names = FALSE); print(flow, row.names = FALSE)
-stopifnot(all(source_check$result %in% c("TRUE", "계산 도구 없음(확인 불가)")))
+stopifnot(all(source_check$result %in% c("TRUE", "계산 도구 없음(확인 불가)",
+                                         "certutil 결과 불일치(경고, 수동 확인 필요)")))
+source_check$detail <- c(paste("계산 도구:", ifelse(is.na(sha_tool), "없음", sha_tool)),
+                         rep("", nrow(source_check) - 1))
 write_lf(source_check, "seeun_w3_source_check")
 write_lf(flow, "seeun_w3_selection_flow_check")
 
