@@ -23,7 +23,12 @@ steps <- list(
   list(who = "조은",  what = "동일 표본 M2·M3 비교",        file = "R/08_joeun_compare_M2_M3.R"),
   list(who = "영아",  what = "Cox M2 진단(PH·함수 형태·영향력)", file = "R/09_youngah_cox_diagnostics.R"),
   list(who = "공동",  what = "3주차 진단 테스트",          file = "tests/test_week3_youngah_diagnostics.R"),
-  list(who = "세은",  what = "모수모형 검증·환자 조건 생존 추정", file = "R/08_seeun_week3_parametric_checks.R")
+  list(who = "조은",  what = "공선성·중복 정보·림프절×ER 상호작용", file = "R/10_joeun_remaining_checks.R"),
+  list(who = "공동",  what = "3주차 조은 추가 분석 테스트",  file = "tests/test_week3_joeun_remaining.R"),
+  list(who = "세은",  what = "모수모형 검증·환자 조건 생존 추정", file = "R/08_seeun_week3_parametric_checks.R"),
+  # 수정 수업자료 반영 보조 분석 (PR #20, 결과 확인 후 추가한 탐색적 분석)
+  list(who = "조은",  what = "네 분포 AFT 비교·분포 진단",   file = "R/11_lecture_parametric_extension.R"),
+  list(who = "공동",  what = "수업자료 보완 테스트",         file = "tests/test_lecture_extension.R")
 )
 # 분석 순서는 수업 흐름(KM → log-rank → 지수·와이블 → Cox)을 따른다.
 # 파일 번호는 작성 순서이므로 실행 순서와 다를 수 있다.

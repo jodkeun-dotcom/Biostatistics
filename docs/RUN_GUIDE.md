@@ -42,7 +42,11 @@ Windows에서 `Rscript`가 PATH에 없으면 전체 경로로 실행한다.
 | 11 | 조은 | 동일 표본 M2·M3 비교 | `R/08_joeun_compare_M2_M3.R` | `results/week3/joeun_model_comparison/` |
 | 12 | 영아 | Cox M2 진단(PH·함수 형태·영향력) | `R/09_youngah_cox_diagnostics.R` | `results/week3/youngah/` |
 | 13 | 공동 | 3주차 진단 테스트 | `tests/test_week3_youngah_diagnostics.R` | PASS 출력 |
-| 14 | 세은 | 모수모형 검증·환자 조건 생존 추정 | `R/08_seeun_week3_parametric_checks.R` | `results/week3/seeun/` |
+| 14 | 조은 | 공선성·중복 정보·림프절×ER 상호작용 | `R/10_joeun_remaining_checks.R` | `results/week3/joeun_extra/` |
+| 15 | 공동 | 3주차 조은 추가 분석 테스트 | `tests/test_week3_joeun_remaining.R` | PASS 출력 |
+| 16 | 세은 | 모수모형 검증·환자 조건 생존 추정 | `R/08_seeun_week3_parametric_checks.R` | `results/week3/seeun/` |
+| 17 | 조은 | 네 분포 AFT 비교·분포 진단(수업자료 보완, 탐색적) | `R/11_lecture_parametric_extension.R` | `results/lecture_update/` |
+| 18 | 공동 | 수업자료 보완 테스트 | `tests/test_lecture_extension.R` | PASS 출력 |
 
 - 실행 순서는 수업 흐름(KM → log-rank → 지수·와이블 → Cox → 진단)을 따른다. 파일 번호는 작성 순서라 실행 순서와 다를 수 있다.
 - 아직 `main`에 병합되지 않은 파일은 "건너뜀(파일 없음)"으로 표시된다. 새 분석을 추가하면 `R/run_all.R`의 `steps`에 한 줄을 추가한다.
