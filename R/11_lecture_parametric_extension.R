@@ -131,12 +131,12 @@ run_lecture_extension <- function(data, output_dir = ".", make_plots = TRUE) {
   }))
 
   # 집단별 주변분포 QQ·변환도는 절편 모형을 사용한다. 보정모형의 타당성 검증과 구분한다.
-  marginal <- list(); points <- list(); support <- list()
+  marginal <- list(); km_points <- list(); support <- list()
   for (g in lecture_groups) {
     z <- d[d$node_group == g, ]; k <- survfit(Surv(time_months,event) ~ 1, data=z)
     ss <- summary(k, censored=FALSE)
     ok <- ss$time > 0 & ss$surv > 0 & ss$surv < 1
-    points[[g]] <- data.frame(time=ss$time[ok], survival=ss$surv[ok], n_risk=ss$n.risk[ok])
+    km_points[[g]] <- data.frame(time=ss$time[ok], survival=ss$surv[ok], n_risk=ss$n.risk[ok])
     marginal[[g]] <- setNames(lapply(lecture_dists, function(n)
       lecture_fit(Surv(time_months,event) ~ 1, z, n)), lecture_dists)
     support[[g]] <- data.frame(group=g, patients=nrow(z), deaths=sum(z$event),
@@ -157,15 +157,15 @@ run_lecture_extension <- function(data, output_dir = ".", make_plots = TRUE) {
       par(mfrow=c(2,2),mar=c(4.5,4.5,3,1))
       for (n in lecture_dists) {
         yy <- lapply(lecture_groups, function(g) {
-          f <- marginal[[g]][[n]]; q <- points[[g]]
+          f <- marginal[[g]][[n]]; q <- km_points[[g]]
           log(qsurvreg(1-q$survival, coef(f)[1], f$scale, n))
         })
-        xx <- lapply(points,function(q) log(q$time))
+        xx <- lapply(km_points,function(q) log(q$time))
         lim <- range(unlist(xx),unlist(yy))
         plot(NA,xlim=lim,ylim=lim,xlab="log observed event time (months)",
           ylab="log fitted quantile at 1 - KM S(t)",main=paste(n,"marginal Q-Q"))
         abline(0,1,lty=2,col="grey40")
-        for (i in 1:4) points(xx[[i]],yy[[i]],col=cols[i],pch=ifelse(points[[i]]$n_risk<10,1,16),cex=.45)
+        for (i in 1:4) points(xx[[i]],yy[[i]],col=cols[i],pch=ifelse(km_points[[i]]$n_risk<10,1,16),cex=.45)
         legend("topleft",c(paste("nodes",lecture_groups),"open: n.risk < 10"),
           col=c(cols,"black"),pch=c(rep(16,4),1),bty="n",cex=.8)
       }
@@ -174,12 +174,12 @@ run_lecture_extension <- function(data, output_dir = ".", make_plots = TRUE) {
     tryCatch({
       par(mfrow=c(1,2),mar=c(4.5,4.5,3,1))
       for (n in c("loglogistic","lognormal")) {
-        yy <- lapply(points, function(q) if(n=="loglogistic") qlogis(1-q$survival) else qnorm(1-q$survival))
+        yy <- lapply(km_points, function(q) if(n=="loglogistic") qlogis(1-q$survival) else qnorm(1-q$survival))
         plot(NA,xlim=range(log(d$time_months)),ylim=range(unlist(yy)),xlab="log time (months)",
           ylab=if(n=="loglogistic") "log((1 - S(t))/S(t))" else "qnorm(1 - S(t))",
           main=paste(n,"marginal check"))
         for(i in 1:4) {
-          q <- points[[i]]; f <- marginal[[i]][[n]]
+          q <- km_points[[i]]; f <- marginal[[i]][[n]]
           lines(log(q$time),yy[[i]],col=cols[i],lwd=1.5)
           abline(a=-coef(f)[1]/f$scale,b=1/f$scale,col=cols[i],lty=2)
         }
