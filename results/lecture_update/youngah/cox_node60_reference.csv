@@ -1,0 +1,7 @@
+"group","interval","HR","lower95","upper95","source"
+"1-3","(0,60]",1.8802800354421,1.48038884147529,2.38819215102896,"PR #13 Cox node_60 (all covariates, constant other effects)"
+"1-3","(60,max]",1.11869292755538,0.937507591967192,1.3348946471318,"PR #13 Cox node_60 (all covariates, constant other effects)"
+"4-9","(0,60]",2.87617898786483,2.14552578027603,3.8556542392937,"PR #13 Cox node_60 (all covariates, constant other effects)"
+"4-9","(60,max]",1.44031721485662,1.10356098901084,1.87983600369183,"PR #13 Cox node_60 (all covariates, constant other effects)"
+"10+","(0,60]",3.94498915912258,2.83328406556544,5.49289767825972,"PR #13 Cox node_60 (all covariates, constant other effects)"
+"10+","(60,max]",2.478523374701,1.67612454192685,3.66504872715319,"PR #13 Cox node_60 (all covariates, constant other effects)"
