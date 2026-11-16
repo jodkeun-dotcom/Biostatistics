@@ -27,7 +27,7 @@ Windows에서 `Rscript`가 PATH에 없으면 전체 경로로 실행한다.
 "C:\Program Files\R\R-4.x.x\bin\Rscript.exe" R/run_all.R
 ```
 
-`R/run_all.R`은 아래 단계를 새 R 프로세스로 하나씩 실행한다. 단계마다 공통 전처리부터 다시 만들기 때문에, 이전 세션의 객체에 의존하지 않는다. 실패하면 그 단계에서 멈추고 로그 위치를 알려 준다(`results/run_logs/`, Git 제외).
+`R/run_all.R`은 아래 단계를 새 R 프로세스로 하나씩 실행한다. 단계마다 공통 전처리부터 다시 만들기 때문에, 이전 세션의 객체에 의존하지 않는다. 필수 분석·테스트 파일 20개 중 하나라도 없으면 실행 전에 중단한다. 실행 중 실패하면 그 단계에서 멈추고 로그 위치를 알려 준다(`results/run_logs/`, Git 제외).
 
 | 순서 | 담당 | 내용 | 파일 | 주요 결과 |
 |---|---|---|---|---|
@@ -47,9 +47,12 @@ Windows에서 `Rscript`가 PATH에 없으면 전체 경로로 실행한다.
 | 16 | 세은 | 모수모형 검증·환자 조건 생존 추정 | `R/08_seeun_week3_parametric_checks.R` | `results/week3/seeun/` |
 | 17 | 조은 | 네 분포 AFT 비교·분포 진단(수업자료 보완, 탐색적) | `R/11_lecture_parametric_extension.R` | `results/lecture_update/` |
 | 18 | 공동 | 수업자료 보완 테스트 | `tests/test_lecture_extension.R` | PASS 출력 |
+| 19 | 영아 | 후반 불확실성·와이블 HR(t)와 Cox 비교（탐색적） | `R/12_youngah_tail_check.R` | `results/lecture_update/youngah/` |
+| 20 | 공동 | 후반 불확실성·HR(t) 테스트 | `tests/test_youngah_tail_check.R` | PASS 출력 |
 
 - 실행 순서는 수업 흐름(KM → log-rank → 지수·와이블 → Cox → 진단)을 따른다. 파일 번호는 작성 순서라 실행 순서와 다를 수 있다.
-- 아직 `main`에 병합되지 않은 파일은 "건너뜀(파일 없음)"으로 표시된다. 새 분석을 추가하면 `R/run_all.R`의 `steps`에 한 줄을 추가한다.
+- 최종 통합 실행은 위 **20단계 전부 성공**해야 한다. 파일 누락을 건너뛰어 성공으로 처리하지 않는다. 새 분석을 추가하면 실행 목록과 이 단계표를 함께 갱신한다.
+- 19단계는 9단계가 생성한 `results/week3/joeun/node_hr_by_interval.csv`를 읽으므로 9단계 이후에 둔다. 17·19단계의 보조 분석은 기본 모형을 교체하지 않는다.
 - 한 단계만 다시 볼 때는 해당 파일을 직접 실행해도 된다(예: `Rscript R/08_seeun_week3_parametric_checks.R`). 각 파일이 공통 전처리부터 자동으로 실행한다.
 
 ## 3. 실행 후 확인
@@ -72,3 +75,7 @@ Windows에서 `Rscript`가 PATH에 없으면 전체 경로로 실행한다.
 ## 4. 분석 대상자
 
 원본 2,509명 → 시간·사건 확인 1,981명 → 시간 > 0 1,980명 → 림프절 유효 1,904명 → 기본 보정변수 완전 **1,815명(사망 1,041명, 중도절단 774명)**. 모든 주 분석과 모형 비교는 이 1,815명으로 한다. 단계별 근거는 [`docs/analysis_plan.md`](analysis_plan.md) 4절, 대조 결과는 `results/week3/seeun/seeun_w3_selection_flow_check.csv`에 있다.
+
+## 5. 최종 통합 확인 기록
+
+[3주차 최종 통합 실행·결과 대조](FINAL_INTEGRATION.md)에 기준 main 커밋, 실행 환경, 20단계 실행 결과, 원본·CSV 대조 범위를 기록한다. 개별 운영체제의 실행과 병합 후 실행은 구분한다.
