@@ -158,8 +158,11 @@ plot_hr_curves <- function(hr, cox, d, file) {
             col = adjustcolor(TAIL_COLS[[g]], 0.15), border = NA)
     lines(z$month[z$month <= t10], z$HR[z$month <= t10], col = TAIL_COLS[[g]], lwd = 2.5)
     lines(z$month[z$month >= t10], z$HR[z$month >= t10], col = TAIL_COLS[[g]], lwd = 2.5, lty = 3)
+    # Cox 구간 HR 선도 와이블 곡선과 같은 관측 범위(해당 집단·0개 집단의 마지막 관측)에서 끝낸다.
     cz <- cox[cox$group == g, ]
-    segments(c(0, 60), cz$HR, c(60, 240), cz$HR, col = TAIL_COLS[[g]], lwd = 2, lty = 2)
+    stopifnot(identical(cz$interval, c("(0,60]", "(60,max]")))
+    end <- min(240, max(d$time_months[d$node_group == g]), max(d$time_months[d$node_group == "0"]))
+    segments(c(0, 60), cz$HR, c(60, end), cz$HR, col = TAIL_COLS[[g]], lwd = 2, lty = 2)
   }
   legend("topright", bty = "n", cex = .85,
          legend = c(paste(TAIL_GROUPS[-1], "nodes"), "solid: Weibull HR(t), 95% band",
