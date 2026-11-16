@@ -65,6 +65,29 @@ run_lecture_extension <- function(data, output_dir = ".", make_plots = TRUE) {
       upper95 = unname(exp(b+qnorm(.975)*se)), wald_p = unname(2*pnorm(-abs(b/se))))
   }))
 
+  # 리뷰 후 탐색적 민감도: 위치 모형은 유지하고 림프절 집단별 scale 4개만 허용한다.
+  # Cox의 strata와 달리 survreg의 strata는 scale을 집단별로 추정한다.
+  scale_fits <- setNames(lapply(c("weibull", "lognormal", "loglogistic"), function(n)
+    lecture_fit(update(lecture_full, . ~ . + strata(node_group)), d, n)),
+    c("weibull", "lognormal", "loglogistic"))
+  scale_sensitivity <- do.call(rbind, lapply(names(scale_fits), function(n) {
+    common <- fits[[n]]; varying <- scale_fits[[n]]
+    lr <- 2*(as.numeric(logLik(varying))-as.numeric(logLik(common)))
+    df <- attr(logLik(varying), "df")-attr(logLik(common), "df")
+    stopifnot(identical(rownames(common$model), rownames(varying$model)),
+      identical(colnames(common$x), colnames(varying$x)), length(varying$scale)==4L, identical(names(varying$scale),lecture_groups),
+      all(is.finite(coef(varying))), all(is.finite(vcov(varying))), all(varying$scale>0),
+      df==3L, lr>=-1e-7)
+    # scale이 서로 다르면 exp(beta)를 모든 분위수의 공통 시간비로 보고하지 않는다.
+    data.frame(model=n, patients=nrow(d), deaths=sum(d$event),
+      common_loglik=as.numeric(logLik(common)), group_scale_loglik=as.numeric(logLik(varying)),
+      common_AIC=AIC(common), group_scale_AIC=AIC(varying), LR=lr, df=df,
+      nominal_p=pchisq(lr,df,lower.tail=FALSE),
+      common_scale=common$scale, scale_0=unname(varying$scale[1]),
+      scale_1_3=unname(varying$scale[2]), scale_4_9=unname(varying$scale[3]),
+      scale_10plus=unname(varying$scale[4]))
+  }))
+
   # PR #15와 같은 가상 프로필을 고정한다. 실제 환자나 평균 표준화가 아니다.
   profile <- d[rep(1, 4), ]; profile$node_group <- factor(lecture_groups, levels = lecture_groups)
   profile$age <- 62; profile$size_mm <- 23
@@ -165,13 +188,14 @@ run_lecture_extension <- function(data, output_dir = ".", make_plots = TRUE) {
       }
     },finally=dev.off())
   }
-  save(comparison,"model_comparison"); save(tests,"LR_tests"); save(ratios,"node_time_ratios")
+  save(scale_sensitivity,"scale_sensitivity"); save(comparison,"model_comparison"); save(tests,"LR_tests"); save(ratios,"node_time_ratios")
   save(predictions,"profile_predictions")
   save(profile[c("node_group","age","size_mm","grade","er","pr","her2")],"profile")
   save(do.call(rbind,support),"diagnostic_support"); save(marginal_params,"marginal_parameters")
   capture.output(sessionInfo(),file=file.path(out,"sessionInfo.txt"))
   list(data=d,fits=fits,comparison=comparison,tests=tests,ratios=ratios,
-       predictions=predictions,profile=profile,marginal=marginal,support=do.call(rbind,support))
+       predictions=predictions,profile=profile,marginal=marginal,support=do.call(rbind,support),
+       scale_fits=scale_fits,scale_sensitivity=scale_sensitivity)
 }
 lecture_extension <- run_lecture_extension(analysis_common)
 print(lecture_extension$comparison,row.names=FALSE)

@@ -141,7 +141,6 @@ Rscript R/04_prepare_common.R
 
 [코드](R/09_youngah_cox_diagnostics.R)와 [진단 요약·그림](results/week3/youngah/README.md)을 추가했습니다. 같은 1,815명으로 비례위험(`cox.zph`·scaled Schoenfeld), 나이·종양 크기의 함수 형태(Martingale 잔차), 영향력(dfbetas·한 명 제외 재적합)을 점검했습니다. 림프절 HR은 함수 형태·영향력 관측치에 견고했고, 비례위험 위반 신호는 남아 있습니다. 모형은 바꾸지 않았으며 수정 여부는 팀이 정합니다. 실행은 `Rscript R/09_youngah_cox_diagnostics.R`, 검증은 `Rscript tests/test_week3_youngah_diagnostics.R`입니다.
 
-
 ## 수정 수업자료 반영 — 2026-11-16
 
 [수업 175쪽 대조·적용 결정](docs/lecture_update_review.md)과 [보조 분석 결과](results/lecture_update/README.md)를 추가했습니다. 같은 공통 표본·보정변수로 지수·와이블·로그정규·로그로지스틱 AFT를 비교하고, 주변분포 Q-Q·logit/probit 진단을 보완했습니다. 결과 확인 후 추가한 탐색적 분석이며 기존 Cox 주 분석과 전처리를 유지합니다. 실행은 `Rscript R/11_lecture_parametric_extension.R`, 검증은 `Rscript tests/test_lecture_extension.R`입니다. run_all 연결·Windows 재현·최종 보조 결과 채택은 공동 검토 사항입니다.

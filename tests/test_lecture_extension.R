@@ -41,6 +41,27 @@ for (n in lecture_dists) {
   row <- r$tests[r$tests$model==n & r$tests$test=="node_joint",]
   stopifnot(row$df==3L,abs(at$Deviance[2]-row$LR)<1e-7)
 }
+# 리뷰 후 추가한 집단별 scale: 중도절단 우도와 anova 및 추가 자유도 독립 검산.
+for (n in names(r$scale_fits)) {
+  f <- r$scale_fits[[n]]; lp <- drop(f$x %*% coef(f)); t <- d$time_months
+  sig <- unname(f$scale[as.character(d$node_group)])
+  stopifnot(all(is.finite(sig)),all(sig>0))
+  if (n=="weibull") {
+    logf <- dweibull(t,shape=1/sig,scale=exp(lp),log=TRUE)
+    logS <- pweibull(t,shape=1/sig,scale=exp(lp),lower.tail=FALSE,log.p=TRUE)
+  } else if (n=="lognormal") {
+    logf <- dlnorm(t,meanlog=lp,sdlog=sig,log=TRUE)
+    logS <- plnorm(t,meanlog=lp,sdlog=sig,lower.tail=FALSE,log.p=TRUE)
+  } else {
+    logf <- dlogis(log(t),location=lp,scale=sig,log=TRUE)-log(t)
+    logS <- plogis(log(t),location=lp,scale=sig,lower.tail=FALSE,log.p=TRUE)
+  }
+  z <- r$scale_sensitivity[r$scale_sensitivity$model==n,]
+  at <- anova(r$fits[[n]],f)
+  stopifnot(abs(sum(ifelse(d$event==1L,logf,logS))-as.numeric(logLik(f)))<1e-7,
+    z$df==3L,abs(at$Deviance[2]-z$LR)<1e-7,
+    attr(logLik(f),"df")-attr(logLik(r$fits[[n]]),"df")==3L)
+}
 stopifnot(nrow(r$ratios)==12L,nrow(r$predictions)==48L,
   all(r$predictions$lower95 <= r$predictions$estimate,na.rm=TRUE),
   all(r$predictions$upper95 >= r$predictions$estimate,na.rm=TRUE),
@@ -49,6 +70,8 @@ stopifnot(nrow(r$ratios)==12L,nrow(r$predictions)==48L,
 old <- options(contrasts=c("contr.sum","contr.poly"))
 alt <- tryCatch(run_lecture_extension(analysis_common[rev(seq_len(nrow(analysis_common))),],
   tempfile("lecture-order-"),make_plots=FALSE),finally=options(old))
+for(n in names(r$scale_fits)) stopifnot(isTRUE(all.equal(r$scale_fits[[n]]$scale,alt$scale_fits[[n]]$scale,tolerance=1e-8)))
+stopifnot(isTRUE(all.equal(r$scale_sensitivity$LR,alt$scale_sensitivity$LR,tolerance=1e-8)))
 for(n in lecture_dists) stopifnot(isTRUE(all.equal(coef(r$fits[[n]]),coef(alt$fits[[n]]),tolerance=1e-8)))
 stopifnot(isTRUE(all.equal(r$predictions$estimate,alt$predictions$estimate,tolerance=1e-8)),
   isTRUE(all.equal(r$predictions$lower95,alt$predictions$lower95,tolerance=1e-8)))
@@ -58,4 +81,4 @@ for (v in c("time_months","event")) {
 }
 for(p in list.files("results/lecture_update",pattern="[.]csv$",full.names=TRUE))
   stopifnot(!any(readBin(p,"raw",file.info(p)$size)==as.raw(13)))
-cat("PASS: independent censored likelihood/AIC, quantiles/time ratios, nested LR, row/contrast invariance, input rejection, LF\n")
+cat("PASS: independent censored likelihood/AIC, quantiles/time ratios, nested LR, row/contrast invariance, input rejection, group-scale likelihood/LR/invariance, LF\n")
