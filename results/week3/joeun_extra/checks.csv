@@ -1,0 +1,10 @@
+"check","value"
+"patients",1815
+"deaths",1041
+"censored",774
+"same_ids",1
+"age50_mismatch",0
+"M2_full_rank",1
+"M3_full_rank",1
+"interaction_full_rank",1
+"ER_reference_invariance",1

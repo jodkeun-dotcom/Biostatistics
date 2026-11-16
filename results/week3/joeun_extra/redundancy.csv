@@ -1,0 +1,4 @@
+"variable","common_n","nonmissing","additional_check","decision"
+"Inferred Menopausal State",1815,1815,"age>=50 mismatch=0; centered age/post rank=2","retain age; omit age-derived menopause from M2"
+"Nottingham prognostic index",1815,1815,"composite includes tumor size, grade and nodal status; not reconstructed","omit composite NPI; retain its planned components"
+"Tumor Stage",1815,1354,"composite stage overlaps nodal information; not reconstructed","omit composite stage; preserve same complete-case sample"
