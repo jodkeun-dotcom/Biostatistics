@@ -1,0 +1,5 @@
+"group","patients","deaths","event_times","omitted_nonfinite_transform","retained_points","retained_n_risk_under10","last_observed_month"
+"0",937,481,460,1,459,3,351
+"1-3",583,340,332,0,332,2,322.833333333333
+"4-9",195,136,136,1,135,4,300.7
+"10+",100,84,84,0,84,5,234.4
