@@ -1,0 +1,3 @@
+"model","interval","comparison","log_HR","se","HR","lower95","upper95"
+"node_er_60_without_interaction","(0,60]","ER Positive vs Negative",-1.08455671873046,0.117599208982959,0.338051604630809,0.268461723243609,0.425680376378146
+"node_er_60_without_interaction","(60,max]","ER Positive vs Negative",0.521311074327647,0.133371994386451,1.68423435923281,1.29680917793295,2.18740384097361

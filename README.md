@@ -136,3 +136,7 @@ Rscript R/04_prepare_common.R
 ## 조은 3주차: 비례위험 확인·60개월 시간 효과
 
 [코드](R/07_joeun_cox_time_effects.R)와 [진단·구간별 HR·한계](results/week3/joeun/README.md)를 추가했습니다. 저장소 최상위에서 `Rscript R/07_joeun_cox_time_effects.R`, `Rscript tests/test_week3_cox_time_effects.R`를 별도로 실행합니다. 기존 M2와 사전 지정 60개월 시간 효과를 비교하고, 보정변수의 시간 변화까지 허용한 탐색적 민감도를 구분했습니다. 구간별 진단에도 위반 신호가 남아 최종 모형 확정·영아의 전체 진단 완료로 표시하지 않습니다.
+
+## 영아 3주차: 기본 보정 Cox(M2) 진단
+
+[코드](R/09_youngah_cox_diagnostics.R)와 [진단 요약·그림](results/week3/youngah/README.md)을 추가했습니다. 같은 1,815명으로 비례위험(`cox.zph`·scaled Schoenfeld), 나이·종양 크기의 함수 형태(Martingale 잔차), 영향력(dfbetas·한 명 제외 재적합)을 점검했습니다. 림프절 HR은 함수 형태·영향력 관측치에 견고했고, 비례위험 위반 신호는 남아 있습니다. 모형은 바꾸지 않았으며 수정 여부는 팀이 정합니다. 실행은 `Rscript R/09_youngah_cox_diagnostics.R`, 검증은 `Rscript tests/test_week3_youngah_diagnostics.R`입니다.

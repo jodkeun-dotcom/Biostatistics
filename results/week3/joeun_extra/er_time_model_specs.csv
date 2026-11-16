@@ -1,0 +1,9 @@
+"base_model","interaction","patients","split_rows","events","cut_months","formula","partial_loglik","coefficients"
+"constant_split",FALSE,1815,3176,1041,60,"Surv(tstart, time_months, event) ~ node_group + age + size_mm +      grade + er + pr + her2 + strata(period)",-6878.5450331973,10
+"constant_split",TRUE,1815,3176,1041,60,"Surv(tstart, time_months, event) ~ node_group + age + size_mm +      grade + er + pr + her2 + node_group:er + strata(period)",-6872.31364067756,13
+"node_60",FALSE,1815,3176,1041,60,"Surv(tstart, time_months, event) ~ node_group + age + size_mm +      grade + er + pr + her2 + late1 + late2 + late3 + strata(period)",-6869.45464437867,13
+"node_60",TRUE,1815,3176,1041,60,"Surv(tstart, time_months, event) ~ node_group + age + size_mm +      grade + er + pr + her2 + late1 + late2 + late3 + node_group:er +      strata(period)",-6863.20192350203,16
+"node_er_60",FALSE,1815,3176,1041,60,"Surv(tstart, time_months, event) ~ node_group + age + size_mm +      grade + er + pr + her2 + late1 + late2 + late3 + late8 +      strata(period)",-6813.96996285987,14
+"node_er_60",TRUE,1815,3176,1041,60,"Surv(tstart, time_months, event) ~ node_group + age + size_mm +      grade + er + pr + her2 + late1 + late2 + late3 + late8 +      node_group:er + strata(period)",-6813.07829812609,17
+"all_60",FALSE,1815,3176,1041,60,"Surv(tstart, time_months, event) ~ node_group + age + size_mm +      grade + er + pr + her2 + late1 + late2 + late3 + late4 +      late5 + late6 + late7 + late8 + late9 + late10 + strata(period)",-6795.10796020549,20
+"all_60",TRUE,1815,3176,1041,60,"Surv(tstart, time_months, event) ~ node_group + age + size_mm +      grade + er + pr + her2 + late1 + late2 + late3 + late4 +      late5 + late6 + late7 + late8 + late9 + late10 + node_group:er +      strata(period)",-6794.01814231166,23

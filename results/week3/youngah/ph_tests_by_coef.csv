@@ -1,0 +1,12 @@
+"transform","level","variable","chisq","df","p_value"
+"km","coefficient","node_group1-3",0.842495414711997,1,0.358684054922912
+"km","coefficient","node_group4-9",7.91552240174375,1,0.00490124253785373
+"km","coefficient","node_group10+",0.0245435299963239,1,0.875509858971665
+"km","coefficient","age",84.2882165923004,1,4.27656446026597e-20
+"km","coefficient","size_mm",1.09674320481934,1,0.294981947261635
+"km","coefficient","grade2",29.8400495788635,1,4.69198759737054e-08
+"km","coefficient","grade3",44.4530122438085,1,2.60535796142131e-11
+"km","coefficient","erPositive",98.8636932011301,1,2.70493282628411e-23
+"km","coefficient","prPositive",49.8679214690363,1,1.64451422744869e-12
+"km","coefficient","her2Positive",14.2375385109016,1,0.000161124150903119
+"km","coefficient","GLOBAL",160.437183154758,10,2.63220870296142e-29
