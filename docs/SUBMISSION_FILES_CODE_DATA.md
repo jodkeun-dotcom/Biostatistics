@@ -55,12 +55,13 @@
 |---|---|---|
 | 원자료 | `data/raw/` | 포함 (수정 금지) |
 | 코드·테스트 | `R/`, `tests/` | 포함 |
-| 집계 결과·그림·결과 README | `results/week1/`, `results/week2/`, `results/week3/`, `results/lecture_update/`, `results/final_integration/` | 포함 (실행하면 같은 내용으로 다시 생성) |
+| 분석 결과(CSV·PNG·`sessionInfo.txt`) | `results/week1/`, `results/week2/`, `results/week3/`, `results/lecture_update/` | 포함. 각 스크립트가 생성하는 파일만 실행 때 다시 만들어진다 |
+| 결과 README·최종 통합 검증 기록 | 각 결과 폴더의 `README.md`·`*.md`, `results/final_integration/csv_comparison.csv` | 포함. **실행으로 생성되지 않는 보존 문서**다 |
 | 중간 자료(RDS) | `data/processed/` | **제외** (`.gitignore`, 실행 때 생성) |
 | 행별 확인표 | `results/week1/os_time_issues.csv`, `os_event_issues.csv`, `eligibility_issues.csv` | **제외** (`.gitignore`, 실행 때 생성) |
 | 단계별 실행 로그 | `results/run_logs/` | **제외** (`.gitignore`, 실행 때 생성) |
 
-- 실행하면 결과 파일을 덮어쓴다. `sessionInfo.txt`, PNG 바이트, CSV 마지막 자릿수, Windows CRLF 차이는 계산 차이가 아니다(RUN_GUIDE 3절).
+- 실행하면 스크립트가 만드는 분석 결과 파일을 덮어쓴다. 다시 실행한 뒤 `git diff`에 차이가 보이면, RUN_GUIDE 3절 표처럼 실제 수치·설정이 유지되는지 대조한 뒤 원인을 판단한다. 예를 들어 `sessionInfo.txt`, PNG 바이트, CSV 마지막 자릿수, Windows CRLF 차이는 대조 결과 수치가 같을 때만 계산 차이가 아닌 것으로 본다.
 - 문서: `README.md`, `docs/`(분석계획서·실행 안내·통합 기록·해석 안내 등), `notes/week1_seeun/`(가설·문헌·변수 사전), `reports/`(1주차 품질 확인).
 - `results/week3/seeun/SLIDES_DRAFT_SEEUN.md`는 슬라이드 내용 메모다. 분석 결과가 아니므로 최종 제출 포함 여부는 PPT 작업 때 함께 정한다.
 
