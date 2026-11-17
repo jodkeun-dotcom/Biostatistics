@@ -25,13 +25,13 @@
 
 | 구분 | 읽을 내용 | 근거 문서 |
 |---|---|---|
-| 보정 전 생존 비교 | KM, 60·120개월 생존확률·일반 95% CI·중앙값·위험집단 수, 전체 log-rank 및 계획된 보조 가중 검정, 사후 6쌍 Holm | [영아 KM·log-rank](../results/week2/youngah/README.md) |
+| 보정 전 생존 비교 | KM, 60·120개월 생존확률·95% CI(log 변환, Greenwood 분산)·중앙값·위험집단 수, 전체 log-rank 및 계획된 보조 가중 검정, 사후 6쌍 Holm | [영아 KM·log-rank](../results/week2/youngah/README.md) |
 | **기준 모형·주 검정** | **Cox M2**: node_group+age+size_mm+grade+er+pr+her2. 관심 검정은 다른 보정항을 유지하고 림프절 계수 3개=0인지 보는 조건부 LR(df=3) | [M2·주 검정·HR](../results/week2/joeun/README.md) |
 | 핵심 시간 효과 보완 | 계획된 node_60: (0,60]·(60,T] 림프절 HR. all_60 및 ER 시간 효과 비교는 추가 탐색적 민감도 | [60개월 결과·잔여 PH 위반](../results/week3/joeun/README.md) |
 | 치료·Cohort 민감도 | M3=M2+chemo+hormone, S_cohort=M2+strata(cohort). 동일 공통 표본 비교. M1은 림프절만 넣은 무보정 비교 | [M1/M2/M3·Cohort](../results/week2/joeun/README.md), [치료 추가 비교](../results/week3/joeun_model_comparison/README.md) |
 | 독립 진단 | PH·scaled Schoenfeld, 나이/크기 함수 형태, 영향력 검토. 주 모형을 유의한 결과에 맞춰 교체하지 않음 | [영아 독립 진단](../results/week3/youngah/README.md) |
 | 공선성·ER 탐색 | 림프절×ER 한 후보의 공동 검정과 시간 효과 민감도. 확증적 효과 차이 주장에 사용하지 않음 | [조은 추가 점검](../results/week3/joeun_extra/README.md) |
-| 기본 모수모형 | 지수·와이블 비교, 가상 프로필의 생존확률·중앙생존 추정 | [세은 모수모형·생존 추정](../results/week3/seeun/SEEUN_WEEK3.md) |
+| 기본 모수모형 | 지수·와이블 비교, 가상 프로필의 생존확률·중앙생존 추정 | [2주차 원본 결과](../results/week2/SEEUN_PARAMETRIC.md), [지수·와이블 비교표](../results/week2/seeun_model_fit_comparison.csv), [3주차 생존 추정·검증](../results/week3/seeun/SEEUN_WEEK3.md) |
 | 사후 AFT 보완 | 동일 표본·M2 변수의 네 분포 비교·TR·주변 Q-Q/logit/probit, 집단별 σ 민감도 | [AFT 결과·한계](../results/lecture_update/README.md) |
 | 꼬리·시간별 HR 보완 | 후기 위험집단·추정 불확실성, 집단별 σ 와이블 HR(t)와 Cox 구간 HR 구분 | [영아 보조 진단](../results/lecture_update/youngah/README.md) |
 
