@@ -1,9 +1,9 @@
 # 제출 파일 목록 — 코드·데이터·출처·실행 안내 (세은)
 
 - 정리일: 2026-11-17. [제출 자료 정리 이슈 #27](https://github.com/jodkeun-dotcom/Biostatistics/issues/27) 세은 담당.
-- 대조 기준: main `1bb457db14ec3b59d34900eea6c793b8c454f760`. 아래 목록은 `git ls-files` 결과와 대조했다.
+- 대조 기준: main `1bb457db14ec3b59d34900eea6c793b8c454f760`. 아래 목록은 `git ls-files` 결과와 대조했다. 7절 공동 확인은 PR #28·#29·#30 병합 후 main `ab1c0f3` 기준이다.
 - **문서 작업만 했다.** 코드·데이터·결과는 바꾸지 않았고, 전체 분석도 다시 실행하지 않았다. 실행 근거는 기존 20단계 통합과 병합 후 main 재실행 기록 E를 쓴다(5절).
-- 표·그림 목록은 영아 담당, 해석·변수 정의는 조은 담당 [최종 해석 안내](FINAL_INTERPRETATION_GUIDE.md)다. 여기서는 다시 쓰지 않는다.
+- 표·그림 목록은 영아 담당 [제출 표·그림 목록](SUBMISSION_TABLES_FIGURES.md), 해석·변수 정의는 조은 담당 [최종 해석 안내](FINAL_INTERPRETATION_GUIDE.md)다. 여기서는 다시 쓰지 않는다.
 
 ## 1. 데이터와 출처
 
@@ -62,7 +62,10 @@
 | 단계별 실행 로그 | `results/run_logs/` | **제외** (`.gitignore`, 실행 때 생성) |
 
 - 실행하면 스크립트가 만드는 분석 결과 파일을 덮어쓴다. 다시 실행한 뒤 `git diff`에 차이가 보이면, RUN_GUIDE 3절 표처럼 실제 수치·설정이 유지되는지 대조한 뒤 원인을 판단한다. 예를 들어 `sessionInfo.txt`, PNG 바이트, CSV 마지막 자릿수, Windows CRLF 차이는 대조 결과 수치가 같을 때만 계산 차이가 아닌 것으로 본다.
-- 문서: `README.md`, `docs/`(분석계획서·실행 안내·통합 기록·해석 안내 등), `notes/week1_seeun/`(가설·문헌·변수 사전), `reports/`(1주차 품질 확인).
+- 문서: `README.md`, `reports/week1_youngah_data_check.md`(1주차 품질 확인), `notes/week1_seeun/`의 `hypotheses.md`·`literature_review.md`·`variable_dictionary.md`(가설·문헌·변수 사전), `docs/`의 아래 9개.
+  - 계획·실행: `analysis_plan.md`, `RUN_GUIDE.md`, `FINAL_INTEGRATION.md`
+  - 해석·제출 목록: `FINAL_INTERPRETATION_GUIDE.md`, `model_interpretation_for_report.md`, `SUBMISSION_FILES_CODE_DATA.md`, `SUBMISSION_TABLES_FIGURES.md`
+  - 검토 이력: `lecture_update_review.md`(수업자료 대조), `week2_cross_review_checklist.md`(2주차 교차 검토)
 - `results/week3/seeun/SLIDES_DRAFT_SEEUN.md`는 슬라이드 내용 메모다. 분석 결과가 아니므로 최종 제출 포함 여부는 PPT 작업 때 함께 정한다.
 
 ## 5. 기존 실행 검증 근거
@@ -73,7 +76,7 @@
 | macOS·Windows 교차 재현 | PR #20 기준 양쪽 실행 | [Windows](https://github.com/jodkeun-dotcom/Biostatistics/pull/20#issuecomment-6907147358), [macOS](https://github.com/jodkeun-dotcom/Biostatistics/pull/20#issuecomment-6908477383) |
 | 병합 후 main 재실행 E | main `74f7a13`, 20단계 모두 성공(실패·건너뜀 0). 분석 CSV 115개 중 102개 완전 동일, 13개는 Windows 파일 마지막 자릿수 차이(최대 7.85×10⁻¹³) | [SEEUN_WEEK3.md 5절](../results/week3/seeun/SEEUN_WEEK3.md), PR #23 |
 
-E 이후 main에 병합된 PR #24·#25는 문서만(검토 중인 PR #28도 문서만), PR #26은 영아 KM 그림 2의 표시(범례·위험집단 수)만 바꿨다. PR #26은 영아가 Windows에서 해당 스크립트와 `tests/test_week2_km.R`을 실행해 PASS를 확인했고 결과 CSV는 바뀌지 않았다. 그래서 이번 정리에서는 전체 분석을 다시 실행하지 않았다.
+E 이후 main에 병합된 PR #24·#25·#28·#30은 문서만, PR #26은 영아 KM 그림 2의 표시(범례·위험집단 수)만 바꿨다. PR #26은 영아가 Windows에서 해당 스크립트와 `tests/test_week2_km.R`을 실행해 PASS를 확인했고 결과 CSV는 바뀌지 않았다. 그래서 이번 정리에서는 전체 분석을 다시 실행하지 않았다.
 
 ## 6. 확인 체크
 
@@ -81,4 +84,18 @@ E 이후 main에 병합된 PR #24·#25는 문서만(검토 중인 PR #28도 문�
 - [x] 20단계 코드·테스트 파일이 main에 모두 있고 RUN_GUIDE 단계표와 일치.
 - [x] 패키지(`survival`)·작업 경로·실행 명령·인코딩이 실행 안내에 있음.
 - [x] 원본 보존(`.gitattributes`)과 자동 생성·Git 제외 파일(`.gitignore`) 구분.
-- [ ] 영아·조은 목록과 합쳐 누락·중복·잘못된 경로 확인(이슈 #27 공동 항목).
+- [x] 영아·조은 목록과 합쳐 누락·중복·잘못된 경로 확인(이슈 #27 공동 항목, 7절).
+
+## 7. 세 목록 공동 확인 — 2026-11-17
+
+기준: main `ab1c0f3`(PR #28·#29·#30 병합 후). 세 문서([최종 해석 안내](FINAL_INTERPRETATION_GUIDE.md), 이 문서, [표·그림 목록](SUBMISSION_TABLES_FIGURES.md))를 합쳐 확인했다. 문서만 확인했고 분석은 재실행하지 않았다.
+
+| 확인 | 결과 |
+|---|---|
+| 상대 링크 | 세 문서의 저장소 상대 링크가 모두 실제 파일로 열린다. 누락 없음 |
+| 본문에 적은 파일 경로 | 백틱으로 적은 `R/`·`tests/`·`data/`·`results/`·`docs/` 경로가 모두 있다. 예외는 Git 제외 파일(4절)과 표·그림 목록의 코드 약칭 `R/07`(실제 파일 `R/07_joeun_cox_time_effects.R`)뿐이다 |
+| 누락 | `R/`·`tests/`·`data/`·`docs/`·`notes/`·`reports/`의 Git 추적 파일이 세 문서 중 하나에 모두 나온다. `results/`의 PNG 16개는 모두 표·그림 목록에 있다. 이번에 `docs/` 9개와 `notes/` 3개를 4절에 파일 이름으로 적어 폴더 단위로만 나오던 문서를 보완했다 |
+| 중복·충돌 | 같은 파일을 여러 문서에서 언급할 때 역할이 겹치지 않는다(코드·데이터는 이 문서, 표·그림은 영아 목록, 정의·해석은 조은 안내). 표본 1,815명·사망 1,041명, 집단 순서 0 / 1–3 / 4–9 / 10+, 기준군 0개 표기가 세 문서에서 같다 |
+| CSV 수 | `results/`의 분석 CSV 115개 = 표·그림 목록 3-3절의 86개(`week1/`·`final_integration/` 제외) + `results/week1/` 29개. 병합 후 재실행 E의 115개와 같다 |
+
+문제가 될 누락·중복·잘못된 경로는 없었다. 실제 PPT 반영·발표 연습·최종 교차 검토는 [이슈 #3](https://github.com/jodkeun-dotcom/Biostatistics/issues/3)에서 별도로 진행한다.
