@@ -1,7 +1,7 @@
 # 제출 파일 목록 — 코드·데이터·출처·실행 안내 (세은)
 
 - 정리일: 2026-11-17. [제출 자료 정리 이슈 #27](https://github.com/jodkeun-dotcom/Biostatistics/issues/27) 세은 담당.
-- 대조 기준: main `1bb457db14ec3b59d34900eea6c793b8c454f760`. 아래 목록은 `git ls-files` 결과와 대조했다.
+- 대조 기준: main `1bb457db14ec3b59d34900eea6c793b8c454f760`. 아래 목록은 `git ls-files` 결과와 대조했다. 7절 공동 확인은 PR #28·#29·#30 병합 후 main `ab1c0f3` 기준이다.
 - **문서 작업만 했다.** 코드·데이터·결과는 바꾸지 않았고, 전체 분석도 다시 실행하지 않았다. 실행 근거는 기존 20단계 통합과 병합 후 main 재실행 기록 E를 쓴다(5절).
 - 표·그림 목록은 영아 담당 [제출 표·그림 목록](SUBMISSION_TABLES_FIGURES.md), 해석·변수 정의는 조은 담당 [최종 해석 안내](FINAL_INTERPRETATION_GUIDE.md)다. 여기서는 다시 쓰지 않는다.
 
