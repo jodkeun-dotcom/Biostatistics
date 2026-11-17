@@ -3,7 +3,7 @@
 - 정리일: 2026-11-17. [제출 자료 정리 이슈 #27](https://github.com/jodkeun-dotcom/Biostatistics/issues/27) 영아 담당.
 - 대조 기준: main `1bb457db14ec3b59d34900eea6c793b8c454f760`. 아래 목록은 `git ls-files results/` 결과와 대조했다.
 - **문서 작업만 했다.** 코드·데이터·결과는 바꾸지 않았고, 새 그림을 만들거나 분석을 다시 실행하지 않았다. 그림 16개는 직접 열어 보고, 결과 CSV는 짧은 경로에 꺼낸 사본에서 읽기만 했다(3절).
-- 코드·데이터·실행 안내는 세은 담당 [제출 파일 목록](SUBMISSION_FILES_CODE_DATA.md)(PR #29), 변수 정의·해석은 조은 담당 [최종 해석 안내](FINAL_INTERPRETATION_GUIDE.md)(PR #28, main `951bf10`에 병합)다. 세은 문서는 PR #29 병합 후 링크가 열린다. 여기서는 다시 쓰지 않는다.
+- 코드·데이터·실행 안내는 세은 담당 [제출 파일 목록](SUBMISSION_FILES_CODE_DATA.md)(PR #29, main `dd35dc9`에 병합), 변수 정의·해석은 조은 담당 [최종 해석 안내](FINAL_INTERPRETATION_GUIDE.md)(PR #28, main `951bf10`에 병합)다. 여기서는 다시 쓰지 않는다.
 - **구분 기준:** 주 분석 = 분석계획서의 기본 분석(KM·log-rank, Cox M2 주 검정, 지수·와이블 기본 모형). 계획된 보조 = 사전 지정 민감도·진단(60개월 시간 효과 node_60, M3·Cohort 층화, 진단). 탐색적 = 사전 지정 탐색 후보인 림프절×ER 상호작용(후보 1개)과, 결과 확인 뒤 추가한 사후 탐색 보완(all_60, ER 시간 효과 비교, 네 분포 AFT, 집단별 σ, 꼬리 비교)을 구분해 적었다.
 - **발표 배치**는 [이슈 #19 합의](https://github.com/jodkeun-dotcom/Biostatistics/issues/19)에서 정한 것만 적었다. 나머지 그림을 본문에 넣을지는 PPT 작업 때 정한다.
 
@@ -102,5 +102,5 @@
 - **ER 범위 구분:** 림프절×ER 상호작용은 [분석계획서](analysis_plan.md) 10절의 사전 지정 탐색 후보(1개)다. ER 시간 효과 비교는 리뷰 뒤 추가한 사후 탐색 민감도다. 상단 구분 기준과 T12에 두 범위를 나눠 적었다. 이에 맞춰 "탐색적 보완"을 "사후 탐색 보완"으로 통일했다.
 - **F3 설명:** 지수는 −log S(t) 대 t(개월), 와이블은 log(−log S(t)) 대 log(t)로 나눠 적었다.
 - **시간축 범위:** "시간축은 모두 개월"을 "시간축이 있는 그림에 한함"으로 고쳤다. F12의 가로축은 나이·크기, F13의 가로축은 환자 순번이다.
-- **링크:** `FINAL_INTERPRETATION_GUIDE.md`는 PR #28 병합(main `951bf10`)을 이 브랜치에 반영해 링크가 열리는 것을 확인했다. `SUBMISSION_FILES_CODE_DATA.md`(PR #29)는 아직 main에 없다. PR #29가 병합되면 최신 main을 반영해 다시 확인하고 이 문구를 갱신한다.
+- **링크:** `FINAL_INTERPRETATION_GUIDE.md`는 PR #28 병합(main `951bf10`)을 이 브랜치에 반영해 링크가 열리는 것을 확인했다. `SUBMISSION_FILES_CODE_DATA.md`도 PR #29 병합(main `dd35dc9`)을 반영해 링크가 열리는 것을 확인했다. 이 문서의 상대 링크는 모두 실제 파일로 열린다.
 - **(세은 선택 의견) F3 기울기:** 3-2절에 F3 (b)의 "LS slope = 1.32"가 무보정 값이라 보정 와이블 k = 1.384와 구분해 캡션에 적는다고 덧붙였다.
