@@ -196,20 +196,34 @@ plot_km <- function(km, risk, file, n, events, title) {
   }
 }
 
-plot_km_ci <- function(d, file) {
-  png(file, width = 1600, height = 1200, res = 150)
+# 점선은 survfit 기본 95% CI(log 변환, Greenwood 분산)이며 범례에 그 방식을 적는다.
+# 각 패널 아래에 그 집단의 시점별 위험집단 수를 적어 후반 추정의 정보량을 보이게 한다.
+# 위험집단 수는 그림 1·km_number_at_risk.csv와 같은 risk 표를 쓰고, 집단별 적합과 일치하는지 확인한다.
+plot_km_ci <- function(d, risk, file) {
+  png(file, width = 1600, height = 1400, res = 150)
   on.exit(dev.off())
-  par(mfrow = c(2, 2), mar = c(4.5, 4.5, 3, 1))
+  par(mfrow = c(2, 2), mar = c(7.2, 4.5, 3, 1))
   for (g in GROUPS) {
     x <- d[d$node_group == g, ]
     fit <- survfit(Surv(time_months, event) ~ 1, data = x)
+    stopifnot(fit$conf.type == "log")
+    r <- unlist(risk[risk$node_group == g, -1], use.names = FALSE)
+    stopifnot(identical(as.integer(r),
+                        as.integer(summary(fit, times = RISK_TIMES, extend = TRUE)$n.risk)))
     plot(fit, conf.int = TRUE, col = GROUP_COLS[[g]], lwd = c(2, 1, 1), lty = c(1, 2, 2),
          mark.time = TRUE, pch = 3, cex = 0.5, xlim = c(0, 360), xaxt = "n",
-         xlab = "Months since diagnosis", ylab = "Survival probability",
+         xlab = "", ylab = "Survival probability",
          main = sprintf("Positive nodes %s (n=%d, deaths=%d)", g, nrow(x), sum(x$event)))
     axis(1, at = seq(0, 360, 60))
+    mtext("Months since diagnosis", side = 1, line = 2.3, cex = 0.8)
     abline(v = KM_TIMES, lty = 3, col = "grey60")
     abline(h = 0.5, lty = 3, col = "grey80")
+    legend("topright", c("Kaplan-Meier estimate",
+                         "95% CI (log transform, Greenwood variance)", "Censored"),
+           col = GROUP_COLS[[g]], lty = c(1, 2, NA), lwd = c(2, 1, NA),
+           pch = c(NA, NA, 3), bty = "n", cex = 0.75)
+    mtext("At risk", side = 1, line = 4.2, at = -25, adj = 1, font = 2, cex = 0.7)
+    mtext(r, side = 1, line = 4.2, at = RISK_TIMES, col = GROUP_COLS[[g]], cex = 0.75)
   }
 }
 
@@ -275,7 +289,7 @@ run_youngah_km <- function(main, basic, output_dir = ".") {
 
   plot_km(km, risk, file.path(fig, "fig1_km_by_node_group.png"), nrow(main),
           sum(main$event), "Kaplan-Meier overall survival by positive lymph node group")
-  plot_km_ci(main, file.path(fig, "fig2_km_ci_by_group.png"))
+  plot_km_ci(main, risk, file.path(fig, "fig2_km_ci_by_group.png"))
   writeLines(capture.output(sessionInfo()), file.path(out, "sessionInfo.txt"))
 
   cat("\n== 기술통계 ==\n");            print(desc, row.names = FALSE)
